@@ -4,7 +4,8 @@ const app = document.getElementById("app");
 let salt = null;
 let state = null;
 let tab = "display";
-let open = null; // source being edited, "new", or "new:dexcom"
+let open = null; // source being edited, "new", "new:dexcom", or "new-display"
+let displayId = null; // display being set up
 
 /** h("p", {class: "x"}, "text"): builds elements without ever parsing HTML. */
 function h(tag, props = {}, ...children) {
@@ -121,29 +122,62 @@ function gate(setup) {
 
 // --- Settings ---
 
+const current = () => state.displays.find((d) => d.id === displayId) || state.displays[0];
+const nameOf = (display) => display.name || t("main_display");
+
+function newDisplayForm() {
+  return h("section", { class: "card" }, h("h2", {}, t("new_display")), h("p", {}, t("new_display_lead")),
+    form([field(t("display_name"), { name: "name", required: true, maxlength: 40, placeholder: t("name_example") })], t("add_display"), async ({ name }) => {
+      const { id } = await api("admin/displays", "POST", { name, copyFrom: current().id });
+      displayId = id;
+      open = null;
+      await load();
+    }, [h("button", { type: "button", onclick: () => ((open = null), render()) }, t("cancel"))]));
+}
+
 function displayTab() {
-  const s = state.settings;
+  if (open === "new-display") return [newDisplayForm()];
+  const display = current();
+  const s = display.settings;
   const mmol = s.units === "mmol";
   const step = mmol ? 0.1 : 1;
   const check = (name, label) => h("label", { class: "check" }, label, h("input", { type: "checkbox", name, checked: s[name] }));
   const color = (name, label) => h("label", {}, h("input", { type: "color", name, value: s[name] }), label);
+  const many = state.displays.length > 1;
   return [
+    h("div", { class: "row chooser", role: "group", "aria-label": t("choose_display") },
+      many ? state.displays.map((d) => h("button", {
+        type: "button", "aria-pressed": String(d.id === display.id), onclick: () => ((displayId = d.id), render()),
+      }, nameOf(d))) : "",
+      h("button", { type: "button", onclick: () => ((open = "new-display"), render()) }, "+ " + t("add_display"))),
     h("section", { class: "card" },
-      h("h2", {}, t("link_title")), h("p", {}, t("link_lead")),
-      copyLine(state.displayUrl, t("link_title")),
+      h("h2", {}, many ? `${t("link_title")}: ${nameOf(display)}` : t("link_title")), h("p", {}, t("link_lead")),
+      copyLine(display.url, t("link_title")),
       h("div", { class: "row" },
-        h("a", { class: "button", href: state.displayUrl, target: "_blank", rel: "noopener" }, t("open")),
+        h("a", { class: "button", href: display.url, target: "_blank", rel: "noopener" }, t("open")),
         h("button", {
           type: "button",
           onclick: act(async () => {
             if (!confirm(t("new_link_ask"))) return;
-            await api("admin/display-link", "POST");
+            await api(`admin/displays/${display.id}/link`, "POST");
             await load();
           }),
-        }, t("new_link")))),
+        }, t("new_link")),
+        many ? h("button", {
+          type: "button", class: "danger",
+          onclick: act(async () => {
+            if (!confirm(t("remove_display_ask", { name: nameOf(display) }))) return;
+            await api(`admin/displays/${display.id}`, "DELETE");
+            displayId = null;
+            await load();
+          }),
+        }, t("remove_display")) : "")),
     h("section", { class: "card" },
       h("h2", {}, t("look_title")),
       form([
+        many ? field(t("display_name"), { name: "name", value: nameOf(display), required: true, maxlength: 40 }) : "",
+        state.sources.length ? select(t("display_source"), "sourceId", display.sourceId ?? "",
+          [...(display.sourceId ? [] : [["", t("no_source_option")]]), ...state.sources.map((x) => [x.id, x.name])]) : "",
         h("div", { class: "grid" },
           select(t("units"), "units", s.units, [["mmol", "mmol/l"], ["mgdl", "mg/dl"]]),
           select(t("language"), "language", s.language, [["cs", "Čeština"], ["en", "English"]]),
@@ -155,12 +189,13 @@ function displayTab() {
         h("div", { class: "colors" }, color("colorLow", t("color_low")), color("colorOk", t("color_ok")), color("colorHigh", t("color_high"))),
         check("showTrend", t("show_trend")), check("showDelta", t("show_delta")), check("showAge", t("show_age")),
         check("showClock", t("show_clock")), check("showGraph", t("show_graph")),
+        many ? check("showName", t("show_name")) : "",
       ], t("save"), async (v, el) => {
         // The two limits were typed in the units shown, so convert by those.
         const limit = (text, old) => (Number(text) === toUnits(old, s.units) ? old : mmol ? Number(text) * 18.0182 : Number(text));
         const body = { ...v, low: limit(v.low, s.low), high: limit(v.high, s.high) };
         for (const box of el.querySelectorAll("[type=checkbox]")) body[box.name] = box.checked;
-        await api("admin/settings", "PUT", body);
+        await api(`admin/displays/${display.id}`, "PUT", body);
         toast(t("saved"));
         await load();
       })),
@@ -219,15 +254,17 @@ function xdripHelp(source) {
 function sourceCard(source) {
   if (open === source.id) return h("section", { class: "card" }, h("h2", {}, source.name), loginForm(source.type, source), source.type === "xdrip" && source.secret ? xdripHelp(source) : "");
   const status = source.ts
-    ? `${t("last")}: ${formatValue(source.mgdl, state.settings.units)}, ${formatAge(state.now - source.ts)}`
+    ? `${t("last")}: ${formatValue(source.mgdl, state.displays[0].settings.units)}, ${formatAge(state.now - source.ts)}`
     : t("none_yet");
+  const only = state.displays.length === 1;
+  const shown = state.displays.filter((d) => d.sourceId === source.id);
   return h("section", { class: "card source" },
-    h("h2", {}, source.name, source.active ? h("span", { class: "badge" }, t("active")) : ""),
+    h("h2", {}, source.name, h("span", { class: "badges" }, shown.map((d) => h("span", { class: "badge" }, only ? t("on_display") : nameOf(d))))),
     h("p", {}, status),
     source.error ? h("p", { class: "error" }, errorText(source.error)) : "",
     source.type === "xdrip" && !source.ts && source.secret ? xdripHelp(source) : "",
     h("div", { class: "row end" },
-      source.active ? "" : h("button", { type: "button", class: "main", onclick: act(async () => { await api(`admin/sources/${source.id}/activate`, "POST"); await load(); }) }, t("activate")),
+      only && !shown.length ? h("button", { type: "button", class: "main", onclick: act(async () => { await api(`admin/displays/${state.displays[0].id}`, "PUT", { sourceId: source.id }); await load(); }) }, t("activate")) : "",
       h("button", { type: "button", onclick: () => ((open = source.id), render()) }, t("edit")),
       h("button", {
         type: "button", class: "danger",
@@ -284,7 +321,7 @@ function render() {
 async function load() {
   const first = !state;
   state = await api("admin/state");
-  setLanguage(state.settings.language);
+  setLanguage(state.displays[0].settings.language);
   if (first && !state.sources.length) tab = "sources";
   render();
 }

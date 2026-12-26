@@ -1,5 +1,6 @@
 import { AppError, MIN, digestHex, randomToken, seal, unseal } from "./util.js";
-import { getSetting, saveReadings, setSetting } from "./db.js";
+import { saveReadings } from "./db.js";
+import { listDisplays } from "./displays.js";
 import { nextDexcomPoll, pollDexcom } from "./dexcom.js";
 import { nextLibrePoll, pollLibre } from "./libre.js";
 
@@ -45,7 +46,6 @@ export const getSource = (db, id) => db.prepare("SELECT * FROM sources WHERE id 
 
 /** List for the settings page. Passwords never leave the Worker. */
 export async function listSources(env) {
-  const active = await getSetting(env.DB, "active");
   const { results } = await env.DB.prepare(
     `SELECT s.*, r.ts, r.mgdl FROM sources s
      LEFT JOIN readings r ON r.source_id = s.id AND r.ts = (SELECT MAX(ts) FROM readings WHERE source_id = s.id)
@@ -53,7 +53,7 @@ export async function listSources(env) {
   ).all();
   return Promise.all(
     results.map(async (s) => {
-      const out = { id: s.id, type: s.type, name: s.name, active: s.id === active, error: s.last_error, ts: s.ts, mgdl: s.mgdl };
+      const out = { id: s.id, type: s.type, name: s.name, error: s.last_error, ts: s.ts, mgdl: s.mgdl };
       try {
         const login = await unseal(env, s.login);
         if (s.type === "xdrip") out.secret = login.secret;
@@ -105,7 +105,10 @@ export async function addSource(env, input) {
     await insert(await seal(env, login), null, Date.now() + MIN);
     await saveReadings(env.DB, id, readings);
   }
-  if (!(await getSetting(env.DB, "active"))) await setSetting(env.DB, "active", id);
+  // The first source goes on the displays by itself. Later ones can belong to
+  // another person, so the user chooses where to show them.
+  await listDisplays(env.DB);
+  await env.DB.prepare("UPDATE displays SET source_id = ? WHERE source_id IS NULL AND (SELECT COUNT(*) FROM sources) = 1").bind(id).run();
   return id;
 }
 
@@ -133,16 +136,11 @@ export async function editSource(env, id, input) {
 }
 
 export async function removeSource(env, id) {
+  // Its displays then say that no source is chosen. They never switch to another
+  // source by themselves, because that one can belong to a different person.
   await env.DB.batch([
+    env.DB.prepare("UPDATE displays SET source_id = NULL WHERE source_id = ?").bind(id),
     env.DB.prepare("DELETE FROM readings WHERE source_id = ?").bind(id),
     env.DB.prepare("DELETE FROM sources WHERE id = ?").bind(id),
   ]);
-  // The display then says that no source is chosen. It never switches to another
-  // source by itself, because that one can belong to a different person.
-  if ((await getSetting(env.DB, "active")) === id) await setSetting(env.DB, "active", null);
-}
-
-export async function activateSource(env, id) {
-  if (!(await getSource(env.DB, id))) throw new AppError("not_found", 404);
-  await setSetting(env.DB, "active", id);
 }

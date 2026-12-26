@@ -72,7 +72,7 @@ That's it. Now add your glucose source. If something is missing, the app tells y
 
 ## Add a source
 
-Open **Sources** in the settings. You can add several. The display shows only the one you choose.
+Open **Sources** in the settings. You can add several. For each display you choose which one it shows.
 
 ### Dexcom
 
@@ -100,10 +100,12 @@ You don't need your own Nightscout, because this app acts as one for xDrip. On A
 
 ## Display
 
-1. Open **Display** in the settings and send the display address to the old phone.
+1. Open **Displays** in the settings and send the display address to the old phone.
 2. Open it and add it to the home screen (Safari: Share → Add to Home Screen, Chrome: ⋮ → Add to Home screen). It then runs full screen.
 3. Turn off auto-lock, keep the phone on the charger and lower the brightness.
 4. To lock the phone to the display, use Guided Access on iPhone or app pinning on Android.
+
+**Several devices:** open the same address on as many devices as you like, and all of them show the same. If one needs a different look or shows another person, select **Add display** under **Displays**. Every display has its own address, settings and source.
 
 The picture moves by a few pixels every minute to protect OLED screens. An old reading turns grey and is crossed out.
 

@@ -87,8 +87,11 @@ function render() {
     return;
   }
   const { settings, reading } = data;
-  $("clock").hidden = !settings.showClock;
-  $("clock").textContent = new Date(now).toLocaleTimeString(language(), { hour: "2-digit", minute: "2-digit" });
+  const head = [];
+  if (settings.showName && data.name) head.push(data.name);
+  if (settings.showClock) head.push(new Date(now).toLocaleTimeString(language(), { hour: "2-digit", minute: "2-digit" }));
+  $("clock").hidden = !head.length;
+  $("clock").textContent = head.join(" · ");
 
   if (reading) {
     const old = now - reading.ts > settings.staleMinutes * 60e3;

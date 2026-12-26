@@ -1,7 +1,8 @@
-import { AppError, MIN, json, randomToken, readJson, secretReady } from "./util.js";
-import { cleanDisplaySettings, ensureSchema, getDisplaySettings, getSetting, setSetting } from "./db.js";
+import { AppError, MIN, json, readJson, secretReady } from "./util.js";
+import { ensureSchema } from "./db.js";
 import { handleAuth, isLoggedIn } from "./auth.js";
-import { activateSource, addSource, editSource, getSource, listSources, refreshSource, removeSource } from "./sources.js";
+import { addSource, editSource, getSource, listSources, refreshSource, removeSource } from "./sources.js";
+import { addDisplay, displayByToken, editDisplay, listDisplays, newDisplayLink, removeDisplay } from "./displays.js";
 import { handleNightscout } from "./nightscout.js";
 
 const SECURITY = {
@@ -13,21 +14,11 @@ const SECURITY = {
   "strict-transport-security": "max-age=31536000",
 };
 
-async function displayToken(db) {
-  const token = await getSetting(db, "display_token");
-  if (token) return token;
-  await db.prepare("INSERT INTO settings (key, value) VALUES ('display_token', ?) ON CONFLICT (key) DO NOTHING")
-    .bind(JSON.stringify(randomToken(24)))
-    .run();
-  return getSetting(db, "display_token");
-}
-
 /** Everything the display needs in one answer. ESP32 and LED clocks can use it too. */
-async function displayData(env) {
-  const settings = await getDisplaySettings(env.DB);
-  const activeId = await getSetting(env.DB, "active");
+async function displayData(env, display) {
+  const { name, settings, source_id: activeId } = display;
   let source = activeId && (await getSource(env.DB, activeId));
-  if (!source) return { now: Date.now(), settings, reading: null, history: [], error: "no_source" };
+  if (!source) return { now: Date.now(), name, settings, reading: null, history: [], error: "no_source" };
   await refreshSource(env, source);
   source = await getSource(env.DB, activeId);
 
@@ -49,7 +40,7 @@ async function displayData(env) {
     };
   }
   return {
-    now, settings, reading,
+    now, name, settings, reading,
     history: settings.showGraph ? results.map((r) => [r.ts, r.mgdl]) : [],
     error: source?.last_error || (last ? null : "no_data"),
   };
@@ -61,25 +52,21 @@ async function handleAdmin(request, env, url, parts) {
   if (area === "state" && method === "GET")
     return json({
       secretReady: secretReady(env),
-      settings: await getDisplaySettings(env.DB),
-      displayUrl: `${url.origin}/d/${await displayToken(env.DB)}`,
+      displays: (await listDisplays(env.DB)).map((d) => ({
+        id: d.id, name: d.name, sourceId: d.source_id, settings: d.settings, url: `${url.origin}/d/${d.token}`,
+      })),
       origin: url.origin,
       now: Date.now(),
       sources: await listSources(env),
     });
-  if (area === "settings" && method === "PUT") {
-    const next = cleanDisplaySettings(await readJson(request, 5000), await getDisplaySettings(env.DB));
-    if (next.low >= next.high) throw new AppError("bad_limits");
-    await setSetting(env.DB, "display", next);
-    return json(next);
-  }
-  if (area === "display-link" && method === "POST") {
-    await setSetting(env.DB, "display_token", randomToken(24));
-    return json({ ok: true });
+  if (area === "displays") {
+    if (!id && method === "POST") return json({ id: await addDisplay(env.DB, await readJson(request, 5000)) });
+    if (id && action === "link" && method === "POST") return await newDisplayLink(env.DB, id), json({ ok: true });
+    if (id && !action && method === "PUT") return await editDisplay(env.DB, id, await readJson(request, 5000)), json({ ok: true });
+    if (id && !action && method === "DELETE") return await removeDisplay(env.DB, id), json({ ok: true });
   }
   if (area === "sources") {
     if (!id && method === "POST") return json({ id: await addSource(env, await readJson(request, 5000)) });
-    if (id && action === "activate" && method === "POST") return await activateSource(env, id), json({ ok: true });
     if (id && !action && method === "PUT") return await editSource(env, id, await readJson(request, 5000)), json({ ok: true });
     if (id && !action && method === "DELETE") return await removeSource(env, id), json({ ok: true });
   }
@@ -105,8 +92,9 @@ async function route(request, env) {
   const [, , area, ...rest] = path.split("/");
   if (area === "auth") return handleAuth(request, env, rest[0]);
   if (area === "display" && request.method === "GET") {
-    if (!rest[0] || rest[0] !== (await getSetting(env.DB, "display_token"))) throw new AppError("bad_link", 404);
-    return json(await displayData(env), 200, { "access-control-allow-origin": "*" });
+    const display = await displayByToken(env.DB, rest[0]);
+    if (!display) throw new AppError("bad_link", 404);
+    return json(await displayData(env, display), 200, { "access-control-allow-origin": "*" });
   }
   if (area === "admin") {
     if (!(await isLoggedIn(request, env))) throw new AppError("login", 401);

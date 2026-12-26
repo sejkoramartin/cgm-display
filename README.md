@@ -72,7 +72,7 @@ Hotovo. Teď přidej zdroj glykemie. Když něco chybí, aplikace ti napíše co
 
 ## Přidání zdroje
 
-V administraci otevři **Zdroje**. Zdrojů můžeš mít víc, na displeji je vždy jen ten, který vybereš.
+V administraci otevři **Zdroje**. Zdrojů můžeš mít víc, u každého displeje si vybereš, který ukazuje.
 
 ### Dexcom
 
@@ -100,10 +100,12 @@ Vlastní Nightscout nepotřebuješ, aplikace se za něj xDripu vydává. Na Andr
 
 ## Displej
 
-1. V administraci otevři **Displej** a adresu displeje si pošli do starého telefonu.
+1. V administraci otevři **Displeje** a adresu displeje si pošli do starého telefonu.
 2. Otevři ji a přidej na plochu (Safari: Sdílet → Přidat na plochu, Chrome: ⋮ → Přidat na plochu). Spustí se přes celou obrazovku.
 3. Vypni automatický zámek, telefon nech v nabíječce a stáhni jas.
 4. Aby šlo ovládat jen displej, zapni na iPhonu Řízený přístup, na Androidu Připnutí aplikace.
+
+**Víc zařízení:** stejnou adresu můžeš otevřít na kolika zařízeních chceš, všechna ukážou totéž. Když má mít některé jiný vzhled nebo ukazovat jiného člověka, klepni v části **Displeje** na **Přidat displej**. Každý displej má vlastní adresu, nastavení i zdroj.
 
 Obraz se každou minutu o pár pixelů posune, aby se nevypaloval OLED. Stará hodnota zešedne a přeškrtne se.
 

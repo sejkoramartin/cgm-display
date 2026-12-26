@@ -9,7 +9,7 @@ const ORIGIN = "https://cgm.test";
 const ID = "11111111-2222-3333-4444-555555555555";
 const KEY = "a".repeat(64);
 const SALT = "b".repeat(32);
-let mf, db, cookie, token;
+let mf, db, cookie, token, bundle;
 let calls = [];
 let fake = { dexcom: "ok", libre: "ok" };
 let dexcomAt = Date.now() - 60_000;
@@ -55,10 +55,12 @@ async function call(path, { method = "GET", body, headers = {}, auth = true, ori
 }
 const state = async () => (await call("/api/admin/state")).data;
 const display = async () => (await call(`/api/display/${token}`, { auth: false })).data;
+const show = (sourceId) => call("/api/admin/displays/main", { method: "PUT", body: { sourceId } });
 const due = () => db.prepare("UPDATE sources SET next_poll = 0").run();
 
 before(async () => {
   const out = await build({ entryPoints: ["src/index.js"], bundle: true, format: "esm", write: false });
+  bundle = out.outputFiles[0].text;
   mf = new Miniflare(convertV4MiniflareOptions({
     modules: true, script: out.outputFiles[0].text, compatibilityDate: "2026-05-01",
     d1Databases: ["DB"], bindings: { APP_SECRET: "x".repeat(40) },
@@ -77,13 +79,13 @@ test("settings are closed until a password is set, and it can be set only once",
   assert.match(first.headers.get("set-cookie"), /HttpOnly; SameSite=Strict; .*Secure/);
   assert.equal((await call("/api/auth/setup", { method: "POST", body: { salt: SALT, key: "c".repeat(64) } })).status, 409);
   cookie = first.headers.get("set-cookie").split(";")[0];
-  token = (await state()).displayUrl.split("/d/")[1];
+  token = (await state()).displays[0].url.split("/d/")[1];
   assert.equal(token.length, 24);
 });
 
 test("changes from another site are refused", async () => {
-  assert.equal((await call("/api/admin/display-link", { method: "POST", origin: "https://evil.test" })).status, 403);
-  assert.equal((await call("/api/admin/display-link", { method: "POST", origin: null })).status, 403);
+  assert.equal((await call("/api/admin/displays/main/link", { method: "POST", origin: "https://evil.test" })).status, 403);
+  assert.equal((await call("/api/admin/displays/main/link", { method: "POST", origin: null })).status, 403);
 });
 
 test("five wrong passwords lock the address, even for the right one", async () => {
@@ -102,7 +104,7 @@ test("Dexcom: a wrong login is not saved, a good one is and stays hidden", async
   fake.dexcom = "ok";
   assert.equal((await add()).status, 200);
   const s = await state();
-  assert.equal(s.sources[0].active, true);
+  assert.equal(s.displays[0].sourceId, s.sources[0].id);
   assert.ok(!JSON.stringify(s).includes("TopSecret1"));
   assert.ok(!JSON.stringify((await db.prepare("SELECT * FROM sources").all()).results).includes("TopSecret1"));
   const { reading } = await display();
@@ -143,10 +145,11 @@ test("LibreLinkUp: region, new version, account id and the choice of person", as
   const { data } = await call("/api/admin/sources", { method: "POST", body: { type: "libre", username: "a@b.cz", password: "pw" } });
   assert.ok(data.id, JSON.stringify(data));
   let s = (await state()).sources[1];
-  assert.deepEqual([s.mgdl, s.patients.length, s.active], [90, 2, false]);
+  assert.deepEqual([s.mgdl, s.patients.length], [90, 2]);
+  assert.notEqual((await state()).displays[0].sourceId, s.id);
   const put = await call(`/api/admin/sources/${s.id}`, { method: "PUT", body: { username: "a@b.cz", password: "", patientId: "p2" } });
   assert.equal(put.status, 200, JSON.stringify(put.data));
-  await call(`/api/admin/sources/${s.id}/activate`, { method: "POST" });
+  await show(s.id);
   const d = await display();
   assert.deepEqual([d.reading.mgdl, d.reading.trend], [250, "FortyFiveDown"]);
   const rows = (await db.prepare("SELECT mgdl FROM readings WHERE source_id = ?").bind(s.id).all()).results;
@@ -165,7 +168,7 @@ test("xDrip uploads with its own secret", async () => {
   assert.equal((await call("/api/v1/experiments/test", { auth: false, headers: { "api-secret": hash } })).status, 200);
   assert.equal((await call("/api/v1/status.json", { auth: false, headers: { "api-secret": hash } })).data.status, "ok");
   assert.equal((await call("/api/v1/devicestatus", { method: "POST", auth: false, origin: null, headers: { "api-secret": hash }, body: {} })).status, 200);
-  await call(`/api/admin/sources/${data.id}/activate`, { method: "POST" });
+  await show(data.id);
   const d = await display();
   assert.deepEqual([d.reading.mgdl, d.reading.mmol, d.reading.trend], [206, 11.4, "SingleDown"]);
   await call(`/api/admin/sources/${data.id}`, { method: "PUT", body: { newSecret: true } });
@@ -173,18 +176,19 @@ test("xDrip uploads with its own secret", async () => {
 });
 
 test("settings are checked, and removing the source never shows another one", async () => {
-  const put = (body) => call("/api/admin/settings", { method: "PUT", body });
+  const put = (body) => call("/api/admin/displays/main", { method: "PUT", body });
   assert.equal((await put({ low: 120, high: 110 })).data.error, "bad_limits");
-  const { data } = await put({ units: "mgdl", colorLow: "red;}", showGraph: true, extra: 1 });
+  assert.equal((await put({ units: "mgdl", colorLow: "red;}", showGraph: true, extra: 1 })).status, 200);
+  const data = (await state()).displays[0].settings;
   assert.deepEqual([data.units, data.colorLow, data.showGraph, data.extra], ["mgdl", "#ff4d4d", true, undefined]);
   assert.equal((await display()).history.length, 1);
-  const id = (await state()).sources.find((s) => s.active).id;
+  const id = (await state()).displays[0].sourceId;
   await call(`/api/admin/sources/${id}`, { method: "DELETE" });
   assert.equal((await display()).error, "no_source");
 });
 
 test("a new display address stops the old one, a new password signs out other devices", async () => {
-  await call("/api/admin/display-link", { method: "POST" });
+  await call("/api/admin/displays/main/link", { method: "POST" });
   assert.equal((await call(`/api/display/${token}`)).status, 404);
   const res = await call("/api/auth/password", { method: "POST", body: { oldKey: KEY, salt: SALT, key: "e".repeat(64) } });
   assert.equal(res.status, 200);
@@ -193,4 +197,44 @@ test("a new display address stops the old one, a new password signs out other de
   assert.equal((await call("/api/admin/state")).status, 200);
   assert.equal((await call("/d/whatever")).data, "page /display");
   assert.match((await call("/")).headers.get("content-security-policy"), /default-src 'none'/);
+});
+
+test("each display has its own address, look and source", async () => {
+  const before = await state();
+  const [dexcom, libre] = before.sources;
+  const { data } = await call("/api/admin/displays", { method: "POST", body: { name: "Dílna", copyFrom: "main" } });
+  await call(`/api/admin/displays/${data.id}`, { method: "PUT", body: { sourceId: libre.id, units: "mmol", low: 90 } });
+  await show(dexcom.id);
+  const [main, shop] = (await state()).displays;
+  assert.deepEqual([shop.name, shop.sourceId, shop.settings.units, shop.settings.low], ["Dílna", libre.id, "mmol", 90]);
+  assert.deepEqual([main.settings.units, main.settings.low], ["mgdl", 70]);
+  const get = async (d) => (await call(d.url.replace(ORIGIN + "/d/", "/api/display/"), { auth: false })).data;
+  assert.deepEqual([(await get(main)).reading.mgdl, (await get(shop)).reading.mgdl], [126, 250]);
+
+  assert.equal((await call(`/api/admin/displays/${data.id}`, { method: "PUT", body: { sourceId: "nope" } })).status, 404);
+  await call(`/api/admin/sources/${libre.id}`, { method: "DELETE" });
+  assert.equal((await get(shop)).error, "no_source");
+  assert.equal((await get(main)).reading.mgdl, 126);
+  assert.equal((await call(`/api/admin/displays/${data.id}`, { method: "DELETE" })).status, 200);
+  assert.equal((await get(shop)).error, "bad_link");
+  assert.equal((await call("/api/admin/displays/main", { method: "DELETE" })).data.error, "last_display");
+});
+
+test("an update from version 1.0 keeps the address, the look and the source", async () => {
+  const old = new Miniflare(convertV4MiniflareOptions({
+    modules: true, script: bundle, compatibilityDate: "2026-05-01", d1Databases: ["DB"], bindings: { APP_SECRET: "x".repeat(40) },
+  }));
+  const odb = await old.getD1Database("DB");
+  await odb.batch([
+    "CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
+    "CREATE TABLE sources (id TEXT PRIMARY KEY, type TEXT NOT NULL, name TEXT NOT NULL, login TEXT NOT NULL, upload_hash TEXT UNIQUE, next_poll INTEGER NOT NULL DEFAULT 0, last_error TEXT, created INTEGER NOT NULL)",
+    "CREATE TABLE readings (source_id TEXT NOT NULL, ts INTEGER NOT NULL, mgdl INTEGER NOT NULL, trend TEXT, PRIMARY KEY (source_id, ts)) WITHOUT ROWID",
+    `INSERT INTO settings VALUES ('auth', '{"salt":"s","hash":"h"}'), ('display_token', '"oldtoken"'), ('active', '"src1"'), ('display', '{"units":"mgdl","showGraph":true}')`,
+    "INSERT INTO sources VALUES ('src1', 'xdrip', 'xDrip', '00', 'hash', 0, NULL, 1)",
+    `INSERT INTO readings VALUES ('src1', ${Date.now() - 60000}, 101, 'Flat')`,
+  ].map((sql) => odb.prepare(sql)));
+  const res = await (await old.dispatchFetch(ORIGIN + "/api/display/oldtoken")).json();
+  assert.deepEqual([res.reading.mgdl, res.settings.units, res.settings.showGraph, res.settings.low], [101, "mgdl", true, 70]);
+  assert.deepEqual((await odb.prepare("SELECT key FROM settings").all()).results, [{ key: "auth" }]);
+  await old.dispose();
 });

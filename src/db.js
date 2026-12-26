@@ -13,6 +13,17 @@ const SCHEMA = [
      PRIMARY KEY (source_id, ts)) WITHOUT ROWID`,
   "CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, expires INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS attempts (ip TEXT PRIMARY KEY, count INTEGER NOT NULL, until INTEGER NOT NULL, at INTEGER NOT NULL)",
+  `CREATE TABLE IF NOT EXISTS displays (
+     id TEXT PRIMARY KEY, token TEXT NOT NULL UNIQUE, name TEXT NOT NULL,
+     settings TEXT NOT NULL, source_id TEXT, created INTEGER NOT NULL)`,
+  // Versions before 1.1 had one display, kept in "settings". It moves here with its
+  // address, so phones that already show it go on working.
+  `INSERT OR IGNORE INTO displays (id, token, name, settings, source_id, created)
+     SELECT 'main', json_extract(t.value, '$'), '',
+       COALESCE((SELECT value FROM settings WHERE key = 'display'), '{}'),
+       (SELECT json_extract(value, '$') FROM settings WHERE key = 'active'), 0
+     FROM settings t WHERE t.key = 'display_token'`,
+  "DELETE FROM settings WHERE key IN ('display', 'display_token') OR (key = 'active' AND EXISTS (SELECT 1 FROM displays))",
 ];
 
 let ready;
@@ -63,14 +74,13 @@ export const DEFAULTS = {
   showAge: true,
   showClock: false,
   showGraph: false,
+  showName: false,
   graphHours: 3,
   colorLow: "#ff4d4d",
   colorOk: "#3ddc84",
   colorHigh: "#ffb020",
   language: "cs",
 };
-
-export const getDisplaySettings = async (db) => ({ ...DEFAULTS, ...(await getSetting(db, "display")) });
 
 /** Takes only known fields with sane values. Limits are stored in mg/dL. */
 export function cleanDisplaySettings(input, current) {
@@ -85,7 +95,7 @@ export function cleanDisplaySettings(input, current) {
   if (["mmol", "mgdl"].includes(input.units)) out.units = input.units;
   if (["cs", "en"].includes(input.language)) out.language = input.language;
   if ([3, 6, 12].includes(Number(input.graphHours))) out.graphHours = Number(input.graphHours);
-  for (const k of ["showTrend", "showDelta", "showAge", "showClock", "showGraph"])
+  for (const k of ["showTrend", "showDelta", "showAge", "showClock", "showGraph", "showName"])
     if (typeof input[k] === "boolean") out[k] = input[k];
   for (const k of ["colorLow", "colorOk", "colorHigh"])
     if (/^#[0-9a-f]{6}$/i.test(input[k] || "")) out[k] = input[k];
