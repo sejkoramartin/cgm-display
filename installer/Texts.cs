@@ -66,14 +66,14 @@ static class T
         { "subopen", new[] { "Rozumím, otevřít", "OK, open it" } },
         { "done_t", new[] { "Hotovo, displej běží!", "Done, the display is running!" } },
         { "done", new[] {
-            "Otevři ho a HNED si nastav heslo. Dokud to neuděláš, může to udělat kdokoli, kdo adresu otevře.\n\nTuhle adresu si ulož, budeš ji potřebovat pro změny nastavení:",
-            "Open it and set a password RIGHT AWAY. Until you do, anyone who opens the address can.\n\nSave this address. You need it to change the settings:" } },
+            "HNED si nastav heslo. Dokud to neuděláš, může to udělat kdokoli, kdo adresu otevře.\n\nTuhle adresu si ulož, budeš ji potřebovat pro změny nastavení:",
+            "Set a password RIGHT AWAY. Until you do, anyone who opens the address can.\n\nSave this address. You need it to change the settings:" } },
         { "kept", new[] {
             "Našel jsem databázi z dřívější instalace, takže platí heslo i nastavení, které v ní zůstalo.\n\nKdyž chceš začít úplně znovu, smaž na Cloudflare aplikaci i databázi cgm-display a spusť instalaci ještě jednou.\n\nAdresa aplikace:",
             "I found the database of an earlier installation, so its password and settings still apply.\n\nTo start from scratch, delete both the app and the database cgm-display on Cloudflare and run the installer again.\n\nThe app's address:" } },
         { "updated_t", new[] { "Hotovo, máš nejnovější verzi", "Done, you have the newest version" } },
         { "updated", new[] { "Heslo i nastavení zůstaly stejné. Adresa aplikace:", "Your password and settings are the same. The app's address:" } },
-        { "openapp", new[] { "Otevřít a nastavit heslo", "Open and set a password" } },
+        { "openapp", new[] { "Nastavit heslo", "Set a password" } },
         { "openapp2", new[] { "Otevřít", "Open" } },
         { "copy", new[] { "Kopírovat adresu", "Copy the address" } },
         { "copied", new[] { "Zkopírováno", "Copied" } },

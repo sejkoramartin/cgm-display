@@ -53,6 +53,7 @@ class Wizard : Form
         buttons.Dock = DockStyle.Bottom;
         buttons.Height = 84;
         buttons.FlowDirection = FlowDirection.RightToLeft;
+        buttons.WrapContents = false;
         buttons.Padding = new Padding(22, 16, 22, 16);
         buttons.BackColor = Color.FromArgb(243, 245, 244);
         Controls.AddRange(new Control[] { title, text, box, bar, buttons, top });
@@ -112,7 +113,19 @@ class Wizard : Form
             buttons.Controls.Add(button);
             if (i == 0) { AcceptButton = button; ActiveControl = button; button.Focus(); }
         }
+        // Letters are wider on some computers, so narrow the buttons until all of them fit.
+        int room = buttons.ClientSize.Width - buttons.Padding.Horizontal;
+        for (int side = Scaled(12); side >= 0 && RowWidth(buttons) > room; side -= 2)
+            foreach (Control b in buttons.Controls)
+            {
+                b.MinimumSize = new Size(0, Scaled(46));
+                b.Padding = new Padding(side, 0, side, 0);
+            }
         return answer.Task;
+    }
+    static int RowWidth(Control row)
+    {
+        return row.Controls.Cast<Control>().Sum(b => Math.Max(b.PreferredSize.Width, b.MinimumSize.Width) + b.Margin.Horizontal);
     }
     int Scaled(int n) { return (int)(n * title.Height / 40f); }
 
