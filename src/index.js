@@ -94,6 +94,7 @@ async function route(request, env) {
     if (path.startsWith("/d/")) return env.ASSETS.fetch(new Request(new URL("/display", url)));
     return env.ASSETS.fetch(request);
   }
+  if (!env.DB) throw new AppError("no_database", 503);
   await ensureSchema(env.DB);
   if (path.startsWith("/api/v1/")) return handleNightscout(request, env, url);
 
@@ -118,6 +119,8 @@ export default {
   async fetch(request, env) {
     let response;
     try {
+      // A secret bound from the Secrets Store is an object, not text.
+      if (typeof env.APP_SECRET?.get === "function") env = { ...env, APP_SECRET: await env.APP_SECRET.get() };
       response = await route(request, env);
     } catch (err) {
       if (!(err instanceof AppError)) console.error(err);

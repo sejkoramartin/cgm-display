@@ -13,7 +13,23 @@ Turn an old phone or tablet into a display that always shows your glucose. It ru
 
 ## Install on Cloudflare
 
-This works from a phone too. You need a [Cloudflare](https://dash.cloudflare.com/sign-up) account and a GitHub account.
+This works from a phone too. You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account. Choose one way:
+
+- **[A: Paste the code](#a-paste-the-code-no-github-account)** – no GitHub account needed
+- **[B: Button](#b-button)** – fewer steps, but you need a GitHub account too
+- **[C: Commands](#c-commands-on-a-computer)** – if you work in a terminal
+
+### A: Paste the code, no GitHub account
+
+1. **Worker.** In [Cloudflare](https://dash.cloudflare.com), open **Workers & Pages → Create → Start with Hello World!**, name it `cgm-display` and select **Deploy**.
+2. **Code.** Open [install/worker.js](install/worker.js) and select the **Copy raw file** icon at the top right. In the Worker, select **Edit code**, delete everything there, paste the code and select **Deploy**.
+3. **Database.** In the main menu, open **Storage & databases → D1** and create the database `cgm-display`. Back in the Worker, open **Bindings → Add binding → D1 database**, enter exactly `DB` as the variable name and choose that database.
+4. **Key.** In the Worker, open **Settings → Variables and Secrets → Add**, choose the type **Secret**, the name `APP_SECRET` and at least 32 random characters as the value, for example from a password manager. They encrypt the saved logins.
+5. Open the Worker's address (`https://cgm-display.….workers.dev`) and **set your password right away**. Until you do, anyone who opens the address can.
+
+To install a new version, repeat step 2. Your settings and sources stay.
+
+### B: Button
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/sejkoramartin/cgm-display)
 
@@ -22,7 +38,7 @@ This works from a phone too. You need a [Cloudflare](https://dash.cloudflare.com
 3. Finish the deployment and open the address you get (`https://cgm-display.….workers.dev`).
 4. **Set your password right away.** Until you do, anyone who opens the address can.
 
-### Or from a computer
+### C: Commands on a computer
 
 You need [Node.js](https://nodejs.org) 22 or newer.
 
@@ -101,6 +117,7 @@ The answer also holds `settings` and `history`. Always check the age: `now - rea
 cp .dev.vars.example .dev.vars   # fill in APP_SECRET
 npm run dev
 npm test
+npm run build   # after every change, writes install/worker.js
 ```
 
 ## Disclaimer

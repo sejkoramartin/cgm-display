@@ -13,7 +13,23 @@ Udělej ze starého telefonu nebo tabletu displej, který pořád ukazuje tvou g
 
 ## Instalace na Cloudflare
 
-Zvládneš ji i z mobilu. Potřebuješ účet na [Cloudflare](https://dash.cloudflare.com/sign-up) a na GitHubu.
+Zvládneš ji i z mobilu. Potřebuješ bezplatný účet na [Cloudflare](https://dash.cloudflare.com/sign-up). Vyber si jednu cestu:
+
+- **[A: Vložení kódu](#a-vložení-kódu-bez-účtu-na-githubu)** – účet na GitHubu nepotřebuješ
+- **[B: Tlačítko](#b-tlačítko)** – míň klikání, ale potřebuješ i účet na GitHubu
+- **[C: Příkazy](#c-příkazy-na-počítači)** – pro ty, kdo pracují v terminálu
+
+### A: Vložení kódu, bez účtu na GitHubu
+
+1. **Worker.** V [Cloudflare](https://dash.cloudflare.com) otevři **Workers & Pages → Create → Start with Hello World!**, pojmenuj ho `cgm-display` a klepni na **Deploy**.
+2. **Kód.** Otevři soubor [install/worker.js](install/worker.js) a vpravo nahoře klepni na ikonu **Copy raw file**. Ve Workeru klepni na **Edit code**, smaž všechno, co tam je, vlož zkopírovaný kód a klepni na **Deploy**.
+3. **Databáze.** V hlavním menu otevři **Storage & databases → D1**, vytvoř databázi `cgm-display`. Pak se vrať do Workeru, otevři **Bindings → Add binding → D1 database**, jako název proměnné zadej přesně `DB` a vyber tu databázi.
+4. **Klíč.** Ve Workeru otevři **Settings → Variables and Secrets → Add**, zvol typ **Secret**, název `APP_SECRET` a jako hodnotu aspoň 32 náhodných znaků, třeba ze správce hesel. Šifrují se jím uložená přihlášení.
+5. Otevři adresu Workeru (`https://cgm-display.….workers.dev`) a **hned si nastav heslo**. Dokud ho nenastavíš, může to udělat kdokoli, kdo adresu otevře.
+
+Novou verzi nahraješ zopakováním kroku 2. Nastavení a zdroje zůstanou.
+
+### B: Tlačítko
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/sejkoramartin/cgm-display)
 
@@ -22,7 +38,7 @@ Zvládneš ji i z mobilu. Potřebuješ účet na [Cloudflare](https://dash.cloud
 3. Dokonči nasazení a otevři adresu, kterou dostaneš (`https://cgm-display.….workers.dev`).
 4. **Hned si nastav heslo.** Dokud ho nenastavíš, může to udělat kdokoli, kdo adresu otevře.
 
-### Nebo z počítače
+### C: Příkazy na počítači
 
 Potřebuješ [Node.js](https://nodejs.org) 22 nebo novější.
 
@@ -101,6 +117,7 @@ Odpověď obsahuje i `settings` a `history`. Vždy kontroluj stáří: `now - re
 cp .dev.vars.example .dev.vars   # doplň APP_SECRET
 npm run dev
 npm test
+npm run build   # po každé změně, vytvoří install/worker.js
 ```
 
 ## Upozornění

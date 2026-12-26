@@ -32,7 +32,7 @@ const TEXTS = {
     err_unreachable: "Služba teď neodpovídá. Zkus to za chvíli.", err_reenter_login: "Uložené přihlášení nejde přečíst. Uprav zdroj a zadej ho znovu.", err_no_data: "Zatím bez hodnot",
     err_no_source: "Není vybraný zdroj", err_bad_link: "Tahle adresa displeje neplatí", err_wrong_password: "Heslo nesouhlasí.", err_too_many: "Příliš mnoho pokusů. Zkus to později.",
     err_missing_login: "Vyplň jméno i heslo.", err_bad_limits: "Nízká hranice musí být menší než vysoká.", err_already_set_up: "Heslo už je nastavené. Přihlas se.",
-    err_no_app_secret: "Na Cloudflare chybí APP_SECRET.", err_server: "Něco se pokazilo. Zkus to znovu.",
+    err_no_app_secret: "Na Cloudflare chybí APP_SECRET.", err_no_database: "Chybí databáze. Na Cloudflare připoj k Workeru databázi D1 pod názvem DB a stránku načti znovu.", err_server: "Něco se pokazilo. Zkus to znovu.",
   },
   en: {
     setup_title: "Set a password", setup_lead: "The password protects the settings and saved accounts. Nobody can change anything without it.",
@@ -67,7 +67,7 @@ const TEXTS = {
     err_unreachable: "The service isn't answering. Try again in a moment.", err_reenter_login: "The saved login can't be read. Edit the source and enter it again.", err_no_data: "No readings yet",
     err_no_source: "No source chosen", err_bad_link: "This display address isn't valid", err_wrong_password: "Wrong password.", err_too_many: "Too many attempts. Try again later.",
     err_missing_login: "Enter both the username and the password.", err_bad_limits: "The low limit must be below the high one.", err_already_set_up: "A password is already set. Sign in.",
-    err_no_app_secret: "APP_SECRET is missing on Cloudflare.", err_server: "Something went wrong. Try again.",
+    err_no_app_secret: "APP_SECRET is missing on Cloudflare.", err_no_database: "The database is missing. On Cloudflare, bind a D1 database to the Worker under the name DB, then reload this page.", err_server: "Something went wrong. Try again.",
   },
 };
 
