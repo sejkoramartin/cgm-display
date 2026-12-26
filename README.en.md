@@ -111,6 +111,46 @@ The picture moves by a few pixels every minute to protect OLED screens. An old r
 
 The display address needs no password. Anyone who has it can see your glucose. If it gets out, create a new one in the settings.
 
+## FAQ
+
+**Is it really free?**
+Yes. The app costs nothing, and Cloudflare's free plan is enough for normal home use. You don't need to enter a card.
+
+**Why does Windows warn about the installer?**
+It has no paid signature, so Windows doesn't know it. If you downloaded it from this page, choose **More info → Run anyway**. But if your antivirus names a specific threat, don't run it and [tell us](https://github.com/sejkoramartin/cgm-display/issues/new/choose).
+
+**Does the computer have to stay on?**
+No. You need it only to install and update.
+
+**Why don't I see the graph?**
+Turn it on under **Displays**. With the xDrip source it appears after the second reading, in about 5 to 10 minutes, and then fills up. Dexcom and LibreLinkUp send older readings right away.
+
+**The reading is grey and crossed out. What now?**
+It is old. Check that the app on the phone that reads the sensor has a fresh value and that the phone is online. For xDrip+, turn off battery optimization.
+
+**Dexcom says the sign-in failed.**
+Use the account of the person wearing the sensor, not a follower's, and check the account region. Enter a phone number with its country code, such as `+420…`.
+
+**Dexcom is signed in, but no readings come.**
+In the official Dexcom app, turn on sharing and invite at least one follower.
+
+**Can I have displays for two children?**
+Yes. Add both sources and a display for each. Turn on **Display name at the top**, so that you don't mix up the readings.
+
+**The phone's screen turns off.**
+Turn off auto-lock and keep the phone on its charger.
+
+**Who can see my glucose?**
+You and anyone you give the display address to. The author of the app can't. If the address gets out, create a new one under **Displays**.
+
+**I forgot my password.**
+See [Security](#security) below.
+
+**Will it wake me up when I go low?**
+No. The display only shows the reading and has no alarms. Keep them on in the official app.
+
+No answer here? Ask in the [discussions](https://github.com/sejkoramartin/cgm-display/discussions) or [report a problem](https://github.com/sejkoramartin/cgm-display/issues/new/choose).
+
 ## Security
 
 - Dexcom and LibreLinkUp logins are encrypted in the database (AES-GCM) with a key made from `APP_SECRET`, and the settings page never shows them.

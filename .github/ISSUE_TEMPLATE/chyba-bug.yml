@@ -1,0 +1,47 @@
+name: Něco nefunguje / Something doesn't work
+description: Česky nebo anglicky. / In Czech or English.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        🔒 **Nepřikládej hesla, API_SECRET ani adresu displeje.** Kdo adresu zná, vidí tvou glykemii. Zkontroluj i obrázky.
+        🔒 **Don't include passwords, your API_SECRET or your display address.** Anyone who has the address can see your glucose. Check your pictures too.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Kde je potíž? / Where is the problem?
+      options:
+        - Instalátor / Installer
+        - Nastavení / Settings page
+        - Displej / Display
+        - Zdroj glykemie / Glucose source
+        - Něco jiného / Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Zdroj / Source
+      options: [Dexcom, LibreLinkUp, xDrip+ (Android), xDrip4iOS, "Zatím žádný / None yet"]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Co se stalo? / What happened?
+      description: Co jsi dělal(a) a co se ukázalo. Obrázek okna s chybou hodně pomůže. / What you did and what you saw. A picture of the error helps a lot.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Zařízení / Device
+      placeholder: Windows 11, iPhone XS…
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Soukromí / Privacy
+      options:
+        - label: V textu ani na obrázcích není heslo, API_SECRET ani adresa displeje. / There is no password, API_SECRET or display address in the text or pictures.
+          required: true

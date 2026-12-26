@@ -111,6 +111,46 @@ Obraz se každou minutu o pár pixelů posune, aby se nevypaloval OLED. Stará h
 
 Adresa displeje nepotřebuje heslo. Kdo ji má, vidí tvou glykemii. Když se dostane k někomu cizímu, vytvoř v administraci novou.
 
+## Časté otázky
+
+**Je to opravdu zdarma?**
+Ano. Aplikace nic nestojí a pro běžné domácí použití stačí bezplatný tarif Cloudflare. Kartu zadávat nemusíš.
+
+**Proč Windows před instalátorem varují?**
+Nemá placený podpis, takže ho Windows neznají. Když jsi ho stáhl z této stránky, zvol **Další informace → Přesto spustit**. Kdyby ale antivirus hlásil konkrétní hrozbu, nespouštěj ho a [napiš nám](https://github.com/sejkoramartin/cgm-display/issues/new/choose).
+
+**Musí počítač zůstat zapnutý?**
+Ne. Je potřeba jen k instalaci a k aktualizaci.
+
+**Proč nevidím graf?**
+Zapni ho v části **Displeje**. Se zdrojem xDrip se objeví až po druhém měření, tedy zhruba za 5 až 10 minut, a postupně se plní. Dexcom a LibreLinkUp pošlou i starší hodnoty hned.
+
+**Hodnota je šedá a přeškrtnutá. Co s tím?**
+Je stará. Podívej se, jestli má čerstvou hodnotu aplikace v telefonu, který čte senzor, a jestli je telefon připojený k internetu. U xDrip+ vypni optimalizaci baterie.
+
+**Dexcom hlásí, že přihlášení neprošlo.**
+Zadej účet toho, kdo nosí senzor, ne sledujícího, a zkontroluj oblast účtu. Telefonní číslo piš i s předvolbou, třeba `+420…`.
+
+**Dexcom je přihlášený, ale hodnoty nechodí.**
+V oficiální aplikaci Dexcom zapni sdílení a pozvi aspoň jednoho sledujícího.
+
+**Můžu mít displej pro dvě děti?**
+Ano. Přidej oba zdroje a ke každému vlastní displej. Zapni u nich **Název displeje nahoře**, ať se hodnoty nespletou.
+
+**Displej na telefonu zhasíná.**
+Vypni automatický zámek a telefon nech v nabíječce.
+
+**Kdo uvidí moji glykemii?**
+Ty a každý, komu dáš adresu displeje. Autor aplikace ne. Když se adresa dostane k někomu cizímu, vytvoř v části **Displeje** novou.
+
+**Zapomněl jsem heslo.**
+Postup je níže v části [Zabezpečení](#zabezpečení).
+
+**Bude mě to budit při hypoglykemii?**
+Ne. Displej jen ukazuje hodnotu a alarmy nemá. Nech je zapnuté v oficiální aplikaci.
+
+Nenašel jsi odpověď? Zeptej se v [diskuzích](https://github.com/sejkoramartin/cgm-display/discussions) nebo [nahlas chybu](https://github.com/sejkoramartin/cgm-display/issues/new/choose).
+
 ## Zabezpečení
 
 - Přihlášení k Dexcomu a LibreLinkUp jsou v databázi zašifrovaná (AES-GCM) klíčem z `APP_SECRET` a administrace je nikdy neukáže.

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Dotaz nebo nápad / Question or idea
+    url: https://github.com/sejkoramartin/cgm-display/discussions
+    about: Zeptej se v diskuzích. / Ask in the discussions.
+  - name: Časté otázky / FAQ
+    url: https://github.com/sejkoramartin/cgm-display#časté-otázky
+    about: Možná už je odpověď tady. / The answer may already be here.
