@@ -12,7 +12,6 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("CGM Display")]
 [assembly: AssemblyProduct("CGM Display")]
-[assembly: AssemblyVersion("1.0.0.0")]
 
 class Wizard : Form
 {

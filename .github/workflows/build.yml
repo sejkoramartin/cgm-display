@@ -1,0 +1,86 @@
+# Tests and builds everything from the public source on GitHub's own machines.
+# To release: raise "version" in package.json, then Actions → Build → Run workflow.
+# It prepares a draft release with the installer. A person checks it and publishes it.
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mono-mcs binutils-mingw-w64-x86-64
+      - id: build
+        run: |
+          installer/build.sh
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          sha256sum dist/CGM-Display-instalace.exe
+      - id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-unsigned
+          path: dist/CGM-Display-instalace.exe
+          if-no-files-found: error
+      # Works after SignPath Foundation accepts the project and the variable and secret are set.
+      - if: github.event_name == 'workflow_dispatch' && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: cgm-display
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed
+      - if: github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p release
+          if [ -d signed ]; then cp signed/CGM-Display-instalace.exe release/; else cp dist/CGM-Display-instalace.exe release/; fi
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-release
+          path: release/CGM-Display-instalace.exe
+          if-no-files-found: error
+  draft:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: installer
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.installer.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-release
+      - run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "::error::Version $VERSION already has a release. Raise the version in package.json first."
+            exit 1
+          fi
+          {
+            echo "Stáhni **CGM-Display-instalace.exe** a otevři ho dvojklikem. [Návod](https://github.com/$GH_REPO#instalace)"
+            echo
+            echo "Download **CGM-Display-instalace.exe** and double-click it. [Guide](https://github.com/$GH_REPO/blob/main/README.en.md#install)"
+            echo
+            echo "SHA-256: \`$(sha256sum CGM-Display-instalace.exe | cut -d' ' -f1)\`"
+            echo
+            echo "[Code signing policy](https://github.com/$GH_REPO/blob/main/README.en.md#code-signing-policy)"
+          } > notes.md
+          gh release create "v$VERSION" CGM-Display-instalace.exe --draft --target "$GITHUB_SHA" --title "CGM Display $VERSION" --notes-file notes.md

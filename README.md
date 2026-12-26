@@ -151,6 +151,14 @@ npx wrangler deploy
 npx wrangler secret put APP_SECRET
 ```
 
+## Code signing policy
+
+Instalátor zatím není podepsaný. Chystáme žádost o bezplatný podpis pro projekty s otevřeným kódem: *Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).* Dokud ji neschválí, Windows před instalátorem varují.
+
+- Autor, kontrola změn a schvalování podpisu: [sejkoramartin](https://github.com/sejkoramartin)
+- Instalátor se sestavuje [automaticky na GitHubu](.github/workflows/build.yml) z tohoto zdrojového kódu. Každé vydání schvaluje člověk.
+- [Zásady ochrany soukromí](PRIVACY.md): autor nedostává žádná data.
+
 ## Upozornění
 
 Projekt nemá nic společného s firmami Dexcom a Abbott ani s projekty Nightscout a xDrip. Dexcom Share a LibreLinkUp nemají veřejně popsané rozhraní, takže se můžou kdykoli změnit a připojení přestane fungovat. Používání neoficiálních klientů může být v rozporu s podmínkami těchto služeb, zvaž to.

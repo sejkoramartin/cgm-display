@@ -151,6 +151,14 @@ npx wrangler deploy
 npx wrangler secret put APP_SECRET
 ```
 
+## Code signing policy
+
+The installer isn't signed yet. We are applying for free signing for open source projects: *Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).* Until it is approved, Windows warns about the installer.
+
+- Author, reviewer and approver: [sejkoramartin](https://github.com/sejkoramartin)
+- The installer is built [automatically on GitHub](.github/workflows/build.yml) from this source code. A person approves every release.
+- [Privacy policy](PRIVACY.md): the author receives no data.
+
 ## Disclaimer
 
 This project isn't connected to Dexcom, Abbott, Nightscout or xDrip. Dexcom Share and LibreLinkUp have no publicly documented interface, so they can change at any time and the connection will stop working. Using unofficial clients may go against the terms of those services, so please consider that.
