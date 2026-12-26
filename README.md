@@ -11,45 +11,42 @@ Udělej ze starého telefonu nebo tabletu displej, který pořád ukazuje tvou g
 > [!WARNING]
 > Tohle není zdravotnický prostředek. Displej se může opozdit, zastavit nebo ukázat chybu. Neřiď podle něj léčbu a alarmy nech zapnuté v oficiální aplikaci.
 
-## Instalace na Cloudflare
+## Instalace
 
-Zvládneš ji i z mobilu. Potřebuješ bezplatný účet na [Cloudflare](https://dash.cloudflare.com/sign-up). Vyber si jednu cestu:
+Zvládneš ji z mobilu i z počítače a nemusíš nic programovat, jen kopírovat a klikat. Potřebuješ bezplatný účet na [Cloudflare](https://dash.cloudflare.com/sign-up), kde ti aplikace poběží. Názvy tlačítek jsou anglicky, protože Cloudflare češtinu nemá.
 
-- **[A: Vložení kódu](#a-vložení-kódu-bez-účtu-na-githubu)** – účet na GitHubu nepotřebuješ
-- **[B: Tlačítko](#b-tlačítko)** – míň klikání, ale potřebuješ i účet na GitHubu
-- **[C: Příkazy](#c-příkazy-na-počítači)** – pro ty, kdo pracují v terminálu
+**1. Založ aplikaci**
 
-### A: Vložení kódu, bez účtu na GitHubu
+- Přihlas se na [dash.cloudflare.com](https://dash.cloudflare.com).
+- Otevři **Workers & Pages → Create → Start with Hello World!**
+- Jako název zadej `cgm-display` a klepni na **Deploy**.
 
-1. **Worker.** V [Cloudflare](https://dash.cloudflare.com) otevři **Workers & Pages → Create → Start with Hello World!**, pojmenuj ho `cgm-display` a klepni na **Deploy**.
-2. **Kód.** Otevři soubor [install/worker.js](install/worker.js) a vpravo nahoře klepni na ikonu **Copy raw file**. Ve Workeru klepni na **Edit code**, smaž všechno, co tam je, vlož zkopírovaný kód a klepni na **Deploy**.
-3. **Databáze.** V hlavním menu otevři **Storage & databases → D1**, vytvoř databázi `cgm-display`. Pak se vrať do Workeru, otevři **Bindings → Add binding → D1 database**, jako název proměnné zadej přesně `DB` a vyber tu databázi.
-4. **Klíč.** Ve Workeru otevři **Settings → Variables and Secrets → Add**, zvol typ **Secret**, název `APP_SECRET` a jako hodnotu aspoň 32 náhodných znaků, třeba ze správce hesel. Šifrují se jím uložená přihlášení.
-5. Otevři adresu Workeru (`https://cgm-display.….workers.dev`) a **hned si nastav heslo**. Dokud ho nenastavíš, může to udělat kdokoli, kdo adresu otevře.
+**2. Vlož kód**
 
-Novou verzi nahraješ zopakováním kroku 2. Nastavení a zdroje zůstanou.
+- V nové kartě otevři [tenhle soubor](install/worker.js) a vpravo nahoře klepni na ikonu dvou čtverečků (**Copy raw file**). Tím ho celý zkopíruješ.
+- Vrať se na Cloudflare a klepni na **Edit code**.
+- Smaž všechno, co tam je, vlož zkopírovaný kód a klepni na **Deploy**.
 
-### B: Tlačítko
+**3. Přidej databázi** (ukládá se do ní nastavení)
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/sejkoramartin/cgm-display)
+- V hlavním menu otevři **Storage & databases → D1** a vytvoř databázi s názvem `cgm-display`.
+- Vrať se do aplikace: **Workers & Pages → cgm-display**.
+- Otevři **Bindings → Add binding → D1 database**. Jako **Variable name** napiš `DB` (velkými písmeny), vyber databázi `cgm-display` a potvrď.
 
-1. Klepni na tlačítko a propoj svůj GitHub. Cloudflare si vytvoří vlastní kopii projektu a databázi.
-2. Do pole **APP_SECRET** zadej aspoň 32 náhodných znaků, třeba ze správce hesel. Šifrují se jím uložená přihlášení. Ulož si je.
-3. Dokonči nasazení a otevři adresu, kterou dostaneš (`https://cgm-display.….workers.dev`).
-4. **Hned si nastav heslo.** Dokud ho nenastavíš, může to udělat kdokoli, kdo adresu otevře.
+**4. Přidej klíč** (chrání uložená hesla)
 
-### C: Příkazy na počítači
+- V aplikaci otevři **Settings → Variables and Secrets → Add**.
+- Typ zvol **Secret**, název `APP_SECRET`.
+- Jako hodnotu naťukej naslepo aspoň 40 písmen a číslic. Pamatovat si je nemusíš. Potvrď.
 
-Potřebuješ [Node.js](https://nodejs.org) 22 nebo novější.
+**5. Nastav si heslo**
 
-```bash
-git clone https://github.com/sejkoramartin/cgm-display
-cd cgm-display
-npm install
-npx wrangler login
-npx wrangler deploy
-npx wrangler secret put APP_SECRET   # aspoň 32 náhodných znaků
-```
+- Otevři adresu aplikace. Najdeš ji na její hlavní stránce a vypadá jako `https://cgm-display.….workers.dev`.
+- **Hned si nastav heslo.** Dokud to neuděláš, může to udělat kdokoli, kdo adresu otevře.
+
+Hotovo. Teď přidej zdroj glykemie. Když něco chybí, aplikace ti napíše co.
+
+**Nová verze:** zopakuj krok 2. Nastavení i zdroje zůstanou.
 
 ## Přidání zdroje
 
@@ -113,11 +110,22 @@ Odpověď obsahuje i `settings` a `history`. Vždy kontroluj stáří: `now - re
 
 ## Vývoj
 
+Pro programátory. Potřebuješ [Node.js](https://nodejs.org) 22 nebo novější.
+
 ```bash
+npm install
 cp .dev.vars.example .dev.vars   # doplň APP_SECRET
 npm run dev
 npm test
 npm run build   # po každé změně, vytvoří install/worker.js
+```
+
+Nasazení z terminálu:
+
+```bash
+npx wrangler login
+npx wrangler deploy
+npx wrangler secret put APP_SECRET
 ```
 
 ## Upozornění

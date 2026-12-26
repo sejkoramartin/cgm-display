@@ -14,15 +14,5 @@
   "devDependencies": {
     "esbuild": "^0.28.2",
     "wrangler": "^4.177.0"
-  },
-  "cloudflare": {
-    "bindings": {
-      "APP_SECRET": {
-        "description": "Encrypts the saved Dexcom / LibreLinkUp logins. Enter at least 32 random characters, for example from a password manager. / Šifruje uložená přihlášení, zadej aspoň 32 náhodných znaků."
-      },
-      "DB": {
-        "description": "Settings and the last 3 days of readings."
-      }
-    }
   }
 }
