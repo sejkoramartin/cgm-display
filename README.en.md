@@ -17,8 +17,8 @@ This works from a phone or a computer. There is no programming, only copying and
 
 **1. Create the app**
 
-- Sign in at [dash.cloudflare.com](https://dash.cloudflare.com).
-- Open **Workers & Pages → Create → Start with Hello World!**
+- Sign in and open the [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) page. In the left menu it is under **Compute**.
+- Select the blue **Create application** button at the top right and choose **Start with Hello World!**
 - Enter `cgm-display` as the name and select **Deploy**.
 
 **2. Paste the code**
@@ -30,7 +30,7 @@ This works from a phone or a computer. There is no programming, only copying and
 **3. Add a database** (it holds your settings)
 
 - In the main menu, open **Storage & databases → D1** and create a database named `cgm-display`.
-- Go back to the app: **Workers & Pages → cgm-display**.
+- Go back to the app: [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) **→ cgm-display**.
 - Open **Bindings → Add binding → D1 database**. Enter `DB` (capital letters) as the **Variable name**, choose the `cgm-display` database and confirm.
 
 **4. Add a key** (it protects the saved passwords)

@@ -17,8 +17,8 @@ Zvládneš ji z mobilu i z počítače a nemusíš nic programovat, jen kopírov
 
 **1. Založ aplikaci**
 
-- Přihlas se na [dash.cloudflare.com](https://dash.cloudflare.com).
-- Otevři **Workers & Pages → Create → Start with Hello World!**
+- Přihlas se a otevři stránku [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages). V menu vlevo je pod **Compute**.
+- Vpravo nahoře klepni na modré tlačítko **Create application** a vyber **Start with Hello World!**
 - Jako název zadej `cgm-display` a klepni na **Deploy**.
 
 **2. Vlož kód**
@@ -30,7 +30,7 @@ Zvládneš ji z mobilu i z počítače a nemusíš nic programovat, jen kopírov
 **3. Přidej databázi** (ukládá se do ní nastavení)
 
 - V hlavním menu otevři **Storage & databases → D1** a vytvoř databázi s názvem `cgm-display`.
-- Vrať se do aplikace: **Workers & Pages → cgm-display**.
+- Vrať se do aplikace: [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) **→ cgm-display**.
 - Otevři **Bindings → Add binding → D1 database**. Jako **Variable name** napiš `DB` (velkými písmeny), vyber databázi `cgm-display` a potvrď.
 
 **4. Přidej klíč** (chrání uložená hesla)
