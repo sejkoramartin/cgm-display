@@ -13,13 +13,29 @@ Turn an old phone or tablet into a display that always shows your glucose. It ru
 
 ## Install
 
-This works from a phone or a computer. There is no programming, only copying and clicking. You need a free [Cloudflare](https://dash.cloudflare.com/sign-up) account, where the app will run.
+You need a Windows 10 or 11 computer once, and about 5 minutes. The display then runs on any phone or tablet. The Cloudflare account the app runs in is free. If you don't have one, the installer helps you create it.
+
+### [⬇ Download the installer for Windows](https://github.com/sejkoramartin/cgm-display/releases/latest/download/CGM-Display-instalace.bat)
+
+1. Double-click the downloaded file. Windows or your browser may warn that they don't know it, because it isn't signed with a paid certificate. If you downloaded it here, choose **Keep**, then **More info → Run anyway**.
+2. The installer asks whether you have a Cloudflare account and guides you from there. It speaks Czech on Czech and Slovak Windows, English elsewhere.
+3. In the browser, allow the installation with the blue button.
+4. Your app opens at the end. **Set a password in it right away** and save the address.
+
+Then add your glucose source, see below.
+
+**New version:** download the installer again and run it. Your settings and sources stay.
+
+**What the installer does:** it temporarily downloads [Node.js](https://nodejs.org) and [Wrangler](https://developers.cloudflare.com/workers/wrangler/), uploads the app to your account, creates the database and the encryption key, signs out and deletes the tools. It sends nothing to the author. You can read [its code](install/CGM-Display-instalace.bat).
+
+<details>
+<summary><b>Install without Windows (by hand, advanced)</b></summary>
 
 **1. Create the app**
 
 - Sign in and open the [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) page. In the left menu it is under **Compute**.
 - Select the blue **Create application** button at the top right and choose **Start with Hello World!**
-- Enter `cgm-display` as the name and select **Deploy**.
+- Replace the random **Worker name** with `cgm-display` and select **Deploy**.
 
 **2. Paste the code**
 
@@ -31,7 +47,7 @@ This works from a phone or a computer. There is no programming, only copying and
 
 - In the main menu, open **Storage & databases → D1** and create a database named `cgm-display`.
 - Go back to the app: [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) **→ cgm-display**.
-- Open **Bindings → Add binding → D1 database**. Enter `DB` (capital letters) as the **Variable name**, choose the `cgm-display` database and confirm.
+- On the **Overview** tab, select **Add a binding** in the **Bindings** box on the right and choose **D1 database**. Enter `DB` (capital letters) as the **Variable name**, choose the `cgm-display` database and confirm.
 
 **4. Add a key** (it protects the saved passwords)
 
@@ -47,6 +63,8 @@ This works from a phone or a computer. There is no programming, only copying and
 That's it. Now add your glucose source. If something is missing, the app tells you what.
 
 **New version:** repeat step 2. Your settings and sources stay.
+
+</details>
 
 ## Add a source
 

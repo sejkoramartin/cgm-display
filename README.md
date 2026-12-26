@@ -13,13 +13,29 @@ Udělej ze starého telefonu nebo tabletu displej, který pořád ukazuje tvou g
 
 ## Instalace
 
-Zvládneš ji z mobilu i z počítače a nemusíš nic programovat, jen kopírovat a klikat. Potřebuješ bezplatný účet na [Cloudflare](https://dash.cloudflare.com/sign-up), kde ti aplikace poběží. Názvy tlačítek jsou anglicky, protože Cloudflare češtinu nemá.
+Potřebuješ jednou počítač s Windows 10 nebo 11 a asi 5 minut. Displej pak poběží na jakémkoli telefonu nebo tabletu. Účet na Cloudflare, kde aplikace poběží, je zdarma. Když ho nemáš, instalátor ti ho pomůže založit.
+
+### [⬇ Stáhnout instalátor pro Windows](https://github.com/sejkoramartin/cgm-display/releases/latest/download/CGM-Display-instalace.bat)
+
+1. Stažený soubor otevři dvojklikem. Windows nebo prohlížeč tě můžou varovat, že ho neznají, protože není podepsaný placeným certifikátem. Jestli jsi ho stáhl odtud, zvol **Zachovat** a pak **Další informace → Přesto spustit**.
+2. Instalátor se zeptá, jestli už máš účet na Cloudflare, a povede tě česky dál.
+3. V prohlížeči povolíš instalaci modrým tlačítkem.
+4. Na konci se otevře tvoje aplikace. **Hned si v ní nastav heslo** a adresu si ulož.
+
+Pak přidej zdroj glykemie, viz níže.
+
+**Nová verze:** stáhni instalátor znovu a spusť ho. Nastavení i zdroje zůstanou.
+
+**Co instalátor dělá:** dočasně stáhne nástroje [Node.js](https://nodejs.org) a [Wrangler](https://developers.cloudflare.com/workers/wrangler/), nahraje aplikaci do tvého účtu, založí databázi a šifrovací klíč, odhlásí se a nástroje smaže. Nic neposílá autorovi. [Jeho kód](install/CGM-Display-instalace.bat) si můžeš přečíst.
+
+<details>
+<summary><b>Instalace bez Windows (ručně, pro pokročilé)</b></summary>
 
 **1. Založ aplikaci**
 
 - Přihlas se a otevři stránku [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages). V menu vlevo je pod **Compute**.
 - Vpravo nahoře klepni na modré tlačítko **Create application** a vyber **Start with Hello World!**
-- Jako název zadej `cgm-display` a klepni na **Deploy**.
+- V poli **Worker name** přepiš náhodný název na `cgm-display` a klepni na **Deploy**.
 
 **2. Vlož kód**
 
@@ -31,7 +47,7 @@ Zvládneš ji z mobilu i z počítače a nemusíš nic programovat, jen kopírov
 
 - V hlavním menu otevři **Storage & databases → D1** a vytvoř databázi s názvem `cgm-display`.
 - Vrať se do aplikace: [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) **→ cgm-display**.
-- Otevři **Bindings → Add binding → D1 database**. Jako **Variable name** napiš `DB` (velkými písmeny), vyber databázi `cgm-display` a potvrď.
+- Na záložce **Overview** klepni vpravo v rámečku **Bindings** na **Add a binding** a vyber **D1 database**. Jako **Variable name** napiš `DB` (velkými písmeny), vyber databázi `cgm-display` a potvrď.
 
 **4. Přidej klíč** (chrání uložená hesla)
 
@@ -47,6 +63,8 @@ Zvládneš ji z mobilu i z počítače a nemusíš nic programovat, jen kopírov
 Hotovo. Teď přidej zdroj glykemie. Když něco chybí, aplikace ti napíše co.
 
 **Nová verze:** zopakuj krok 2. Nastavení i zdroje zůstanou.
+
+</details>
 
 ## Přidání zdroje
 
