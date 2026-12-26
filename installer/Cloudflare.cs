@@ -206,22 +206,27 @@ class Cloudflare
         return match.Success ? match.Value : null;
     }
 
-    public static async Task WaitUntilRunning(string url)
+    /// Returns true when the app already has a password, kept from an earlier installation.
+    public static async Task<bool> WaitUntilRunning(string url)
     {
         for (int i = 0; i < 60; i++)
         {
             try
             {
                 using (var web = new WebClient())
-                    if ((await web.DownloadStringTaskAsync(url + "/api/auth/status")).Contains("\"setup\"")) return;
+                {
+                    string status = await web.DownloadStringTaskAsync(url + "/api/auth/status");
+                    if (status.Contains("\"setup\"")) return status.Contains("\"setup\":false");
+                }
             }
             catch (WebException) { }
 #if TEST
-            return;
+            return Environment.GetEnvironmentVariable("TEST_HAS_PASSWORD") == "1";
 #else
             await Task.Delay(5000);
 #endif
         }
+        return false;
     }
 
     // --- Processes ---

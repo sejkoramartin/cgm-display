@@ -26,6 +26,10 @@ Pak přidej zdroj glykemie, viz níže.
 
 **Nová verze:** stáhni instalátor znovu a spusť ho. Nastavení i zdroje zůstanou.
 
+**Odinstalace:** na Cloudflare smaž aplikaci `cgm-display` ([Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages)) a potom i databázi `cgm-display` (**Storage & databases → D1**). Když smažeš jen aplikaci, heslo a nastavení v databázi zůstanou.
+
+**Jaká oprávnění instalátor chce:** *Workers* na nahrání aplikace, *D1* na založení databáze, *Account Read* a *User Read* na zjištění tvého účtu a *Background Access*, aby přihlášení vydrželo po dobu instalace. K platbám přístup nemá. Povolení zůstává v tvém počítači a na konci se zruší.
+
 **Co instalátor dělá:** dočasně stáhne nástroje [Node.js](https://nodejs.org) a [Wrangler](https://developers.cloudflare.com/workers/wrangler/), nahraje aplikaci do tvého účtu, založí databázi a šifrovací klíč, odhlásí se a nástroje smaže. Nic neposílá autorovi. [Jeho kód](installer) si můžeš přečíst.
 
 <details>

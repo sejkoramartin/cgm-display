@@ -26,6 +26,10 @@ Then add your glucose source, see below.
 
 **New version:** download the installer again and run it. Your settings and sources stay.
 
+**Uninstall:** on Cloudflare, delete the app `cgm-display` ([Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages)) and then the database `cgm-display` (**Storage & databases → D1**). If you delete only the app, the password and settings stay in the database.
+
+**Permissions the installer asks for:** *Workers* to upload the app, *D1* to create the database, *Account Read* and *User Read* to find your account, and *Background Access* so that the sign-in lasts through the installation. It can't touch payments. The permission stays on your computer and is revoked at the end.
+
 **What the installer does:** it temporarily downloads [Node.js](https://nodejs.org) and [Wrangler](https://developers.cloudflare.com/workers/wrangler/), uploads the app to your account, creates the database and the encryption key, signs out and deletes the tools. It sends nothing to the author. You can read [its code](installer).
 
 <details>

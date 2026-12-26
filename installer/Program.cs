@@ -250,10 +250,11 @@ class Wizard : Form
         }
 
         string url = cf.Address(res.All);
+        bool hasPassword = false;
         if (url != null)
         {
             Busy(T.Get("install_t"), T.Get("wait"));
-            await Cloudflare.WaitUntilRunning(url);
+            hasPassword = await Cloudflare.WaitUntilRunning(url);
         }
         finished = true;
         Activate();
@@ -267,8 +268,8 @@ class Wizard : Form
         }
         while (true)
         {
-            Page(T.Get(existed ? "updated_t" : "done_t"), T.Get(existed ? "updated" : "done"), url);
-            int click = await Buttons(T.Get(existed ? "openapp2" : "openapp"), T.Get("copy"), T.Get("close"));
+            Page(T.Get(existed ? "updated_t" : "done_t"), T.Get(existed ? "updated" : hasPassword ? "kept" : "done"), url);
+            int click = await Buttons(T.Get(existed || hasPassword ? "openapp2" : "openapp"), T.Get("copy"), T.Get("close"));
             if (click == 0) Browse(url);
             if (click == 2) { Close(); return; }
             if (click == 1)
