@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Glykemie">
+<meta name="theme-color" content="#000000">
+<title>Glykemie</title>
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/display.css">
+</head>
+<body>
+<main id="screen">
+  <div id="clock" hidden></div>
+  <div id="reading">
+    <div id="value">--</div>
+    <div id="arrow" hidden></div>
+  </div>
+  <div id="meta"></div>
+  <svg id="graph" hidden preserveAspectRatio="none" aria-hidden="true"></svg>
+</main>
+<script type="module" src="/display.js"></script>
+</body>
+</html>
