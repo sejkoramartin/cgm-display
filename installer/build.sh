@@ -11,7 +11,7 @@ REF=../dist/net45
 FROM=https://raw.githubusercontent.com/mono/reference-assemblies/02349172cfa5732cdf2c6c5aa5d1dd2315213b70/v4.5
 mkdir -p $REF
 for dll in mscorlib System System.Core System.Windows.Forms System.Drawing System.Web.Extensions System.IO.Compression System.IO.Compression.FileSystem; do
-  [ -s $REF/$dll.dll ] || curl -sSfL -o $REF/$dll.dll $FROM/$dll.dll
+  [ -s $REF/$dll.dll ] || curl -sSfL --retry 6 --retry-all-errors -o $REF/$dll.dll $FROM/$dll.dll
 done
 (cd $REF && sha256sum -c --quiet ../../installer/reference.sha256)
 # The version lives only in package.json.
