@@ -58,15 +58,11 @@ class Cloudflare
         if (wrangler != null) return;
         await Task.Run(() => DeleteWork());
         Directory.CreateDirectory(work);
-#if TEST
-        node = Environment.GetEnvironmentVariable("TEST_NODE");
-        for (int i = 0; i <= 100; i += 10) { progress(T.Get("tools1"), i); await Task.Delay(60); }
-        progress(T.Get("tools2"), -1);
-        await Task.Delay(600);
-        string tool = Environment.GetEnvironmentVariable("TEST_WRANGLER");
-#else
         string name = "node-" + NodeVersion + "-win-x64";
         string site = "https://nodejs.org/dist/" + NodeVersion + "/";
+#if TEST
+        site = Environment.GetEnvironmentVariable("TEST_SITE");
+#endif
         string zip = Path.Combine(work, "node.zip");
         string sums;
         using (var web = new WebClient())
@@ -83,7 +79,7 @@ class Cloudflare
             using (var sha = SHA256.Create())
             using (var file = File.OpenRead(zip))
                 hash = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "").ToLowerInvariant();
-            if (!sums.Split('\n').Any(l => l.Trim() == hash + "  " + name + ".zip")) throw new StepFailed("node", T.Get("damaged"));
+            if (!sums.Split(new[] { '\n' }).Any(l => l.Trim() == hash + "  " + name + ".zip")) throw new StepFailed("node", T.Get("damaged"));
             using (var archive = ZipFile.OpenRead(zip))
                 foreach (var entry in archive.Entries)
                 {
@@ -97,12 +93,18 @@ class Cloudflare
             File.Delete(zip);
         });
         node = Path.Combine(root, "node.exe");
-        env["PATH"] = root + ";" + Environment.GetEnvironmentVariable("PATH");
+#if TEST
+        Process.Start("chmod", "+x " + node).WaitForExit();
+#endif
+        env["PATH"] = root + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH");
         File.WriteAllText(Path.Combine(work, "package.json"), "{\"private\":true}");
         var npm = await Run(Quote(Path.Combine(root, "node_modules", "npm", "bin", "npm-cli.js")) +
             " install wrangler@" + WranglerVersion + " --no-audit --no-fund --loglevel=error");
         if (npm.Code != 0) throw new StepFailed("npm", npm.All);
         string tool = Path.Combine(work, "node_modules", "wrangler", "bin", "wrangler.js");
+        if (!File.Exists(tool)) throw new StepFailed("wrangler", tool);
+#if TEST
+        tool = Environment.GetEnvironmentVariable("TEST_WRANGLER");
 #endif
         using (var from = Assembly.GetExecutingAssembly().GetManifestResourceStream("worker.js"))
         using (var to = File.Create(Path.Combine(work, "worker.js")))
