@@ -15,7 +15,7 @@ Udělej ze starého telefonu nebo tabletu displej, který pořád ukazuje tvou g
 
 Potřebuješ jednou počítač s Windows 10 nebo 11 a asi 5 minut. Displej pak poběží na jakémkoli telefonu nebo tabletu. Účet na Cloudflare, kde aplikace poběží, je zdarma. Když ho nemáš, instalátor ti ho pomůže založit.
 
-### [⬇ Stáhnout instalátor pro Windows](https://github.com/sejkoramartin/cgm-display/releases/latest/download/CGM-Display-instalace.bat)
+### [⬇ Stáhnout instalátor pro Windows](https://github.com/sejkoramartin/cgm-display/releases/latest/download/CGM-Display-instalace.exe)
 
 1. Stažený soubor otevři dvojklikem. Windows nebo prohlížeč tě můžou varovat, že ho neznají, protože není podepsaný placeným certifikátem. Jestli jsi ho stáhl odtud, zvol **Zachovat** a pak **Další informace → Přesto spustit**.
 2. Instalátor se zeptá, jestli už máš účet na Cloudflare, a povede tě česky dál.
@@ -26,7 +26,7 @@ Pak přidej zdroj glykemie, viz níže.
 
 **Nová verze:** stáhni instalátor znovu a spusť ho. Nastavení i zdroje zůstanou.
 
-**Co instalátor dělá:** dočasně stáhne nástroje [Node.js](https://nodejs.org) a [Wrangler](https://developers.cloudflare.com/workers/wrangler/), nahraje aplikaci do tvého účtu, založí databázi a šifrovací klíč, odhlásí se a nástroje smaže. Nic neposílá autorovi. [Jeho kód](install/CGM-Display-instalace.bat) si můžeš přečíst.
+**Co instalátor dělá:** dočasně stáhne nástroje [Node.js](https://nodejs.org) a [Wrangler](https://developers.cloudflare.com/workers/wrangler/), nahraje aplikaci do tvého účtu, založí databázi a šifrovací klíč, odhlásí se a nástroje smaže. Nic neposílá autorovi. [Jeho kód](installer) si můžeš přečíst.
 
 <details>
 <summary><b>Instalace bez Windows (ručně, pro pokročilé)</b></summary>
@@ -136,6 +136,7 @@ cp .dev.vars.example .dev.vars   # doplň APP_SECRET
 npm run dev
 npm test
 npm run build   # po každé změně, vytvoří install/worker.js
+installer/build.sh   # na Linuxu, vytvoří instalátor pro Windows v dist/
 ```
 
 Nasazení z terminálu:

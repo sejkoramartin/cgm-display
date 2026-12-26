@@ -15,7 +15,7 @@ Turn an old phone or tablet into a display that always shows your glucose. It ru
 
 You need a Windows 10 or 11 computer once, and about 5 minutes. The display then runs on any phone or tablet. The Cloudflare account the app runs in is free. If you don't have one, the installer helps you create it.
 
-### [⬇ Download the installer for Windows](https://github.com/sejkoramartin/cgm-display/releases/latest/download/CGM-Display-instalace.bat)
+### [⬇ Download the installer for Windows](https://github.com/sejkoramartin/cgm-display/releases/latest/download/CGM-Display-instalace.exe)
 
 1. Double-click the downloaded file. Windows or your browser may warn that they don't know it, because it isn't signed with a paid certificate. If you downloaded it here, choose **Keep**, then **More info → Run anyway**.
 2. The installer asks whether you have a Cloudflare account and guides you from there. It speaks Czech on Czech and Slovak Windows, English elsewhere.
@@ -26,7 +26,7 @@ Then add your glucose source, see below.
 
 **New version:** download the installer again and run it. Your settings and sources stay.
 
-**What the installer does:** it temporarily downloads [Node.js](https://nodejs.org) and [Wrangler](https://developers.cloudflare.com/workers/wrangler/), uploads the app to your account, creates the database and the encryption key, signs out and deletes the tools. It sends nothing to the author. You can read [its code](install/CGM-Display-instalace.bat).
+**What the installer does:** it temporarily downloads [Node.js](https://nodejs.org) and [Wrangler](https://developers.cloudflare.com/workers/wrangler/), uploads the app to your account, creates the database and the encryption key, signs out and deletes the tools. It sends nothing to the author. You can read [its code](installer).
 
 <details>
 <summary><b>Install without Windows (by hand, advanced)</b></summary>
@@ -136,6 +136,7 @@ cp .dev.vars.example .dev.vars   # fill in APP_SECRET
 npm run dev
 npm test
 npm run build   # after every change, writes install/worker.js
+installer/build.sh   # on Linux, builds the Windows installer in dist/
 ```
 
 To deploy from a terminal:
