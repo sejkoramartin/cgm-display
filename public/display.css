@@ -18,10 +18,10 @@ body { font-family: -apple-system, "SF Pro Display", Roboto, "Segoe UI", sans-se
 #clock { font-size: calc(var(--u) * .2); color: #a4a9b0; font-variant-numeric: tabular-nums; }
 .old #reading { color: #6b7078; }
 .old #value { text-decoration: line-through; text-decoration-thickness: .05em; }
-#graph { width: min(92%, 1100px); height: 26vh; flex: none; overflow: visible; }
-#graph .band { fill: #fff; opacity: .07; }
-#graph .line { fill: none; stroke: #8b929b; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-#graph .dot { stroke-linecap: round; stroke-width: 7; vector-effect: non-scaling-stroke; }
+#graph { width: min(92%, 1100px); height: 30vh; flex: none; overflow: visible; }
+#graph text { fill: #a4a9b0; font-size: 1em; font-weight: 600; font-variant-numeric: tabular-nums; }
+#graph .ticks { stroke: #a4a9b0; stroke-width: 2; stroke-linecap: round; }
+.old #graph { opacity: .45; }
 @media (orientation: portrait) {
   #screen { gap: calc(var(--u) * .12); }
   #reading { gap: calc(var(--u) * .1); }

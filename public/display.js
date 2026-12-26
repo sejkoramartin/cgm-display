@@ -23,23 +23,51 @@ function drawGraph() {
   graph.toggleAttribute("hidden", !show);
   $("screen").classList.toggle("graph", show);
   if (!show) return;
+
+  // Drawn in real pixels, so that text and dots keep their shape on every screen.
+  const width = graph.clientWidth;
+  const height = graph.clientHeight;
+  const font = Math.max(11, Math.min(24, height * 0.13));
+  const left = font * 2.4;
+  const right = width - font * 0.9;
+  const bottom = height - font * 0.8;
+  const { low, high, colorLow, colorOk, colorHigh } = settings;
   const end = Date.now() + clockSkew;
   const start = end - settings.graphHours * 3600e3;
-  const top = Math.max(settings.high + 40, ...history.map((h) => h[1] + 10));
-  const bottom = Math.min(settings.low - 20, ...history.map((h) => h[1] - 10));
-  const x = (ts) => (((ts - start) / (end - start)) * 1000).toFixed(1);
-  const y = (v) => (((top - v) / (top - bottom)) * 300).toFixed(1);
+  const values = history.map((h) => h[1]);
+  const max = Math.max(high + 25, ...values.map((v) => v + 8));
+  const min = Math.min(low - 15, ...values.map((v) => v - 8));
+  const x = (ts) => (left + ((ts - start) / (end - start)) * (right - left)).toFixed(1);
+  const y = (v) => (((max - v) / (max - min)) * bottom).toFixed(1);
+
   let line = "";
   history.forEach(([ts, v], i) => {
     // A gap longer than 20 minutes stays a gap.
     const gap = !i || ts - history[i - 1][0] > 20 * 60e3;
-    line += `${gap ? "M" : "L"}${x(ts)} ${y(v)}`;
+    line += `${gap ? "M" : "L"}${x(Math.max(ts, start))} ${y(v)}`;
   });
+  let ticks = "";
+  for (let h = 0; h <= settings.graphHours; h++) ticks += `M${x(end - h * 3600e3)} ${bottom + font * 0.25}v${font * 0.4}`;
+  const label = (v) => `<text x="${left - font * 0.45}" y="${y(v)}" dy=".35em" text-anchor="end">${formatValue(v, settings.units).replace(/[.,]0$/, "")}</text>`;
   const [lastTs, lastV] = history.at(-1);
-  graph.setAttribute("viewBox", "0 0 1000 300");
-  graph.innerHTML =
-    `<rect class="band" x="0" width="1000" y="${y(settings.high)}" height="${(y(settings.low) - y(settings.high)).toFixed(1)}"/>` +
-    `<path class="line" d="${line}"/><path class="dot" stroke="${colorOf(lastV)}" d="M${x(lastTs)} ${y(lastV)}h.01"/>`;
+  const stroke = Math.max(3.5, height * 0.024);
+
+  graph.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  graph.style.fontSize = font + "px";
+  // The gradient has sharp edges at both limits, so the line changes color exactly there.
+  graph.innerHTML = `
+    <defs><linearGradient id="zones" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(high)}" y2="${y(low)}">
+      <stop offset="0" stop-color="${colorHigh}"/><stop offset="0" stop-color="${colorOk}"/>
+      <stop offset="1" stop-color="${colorOk}"/><stop offset="1" stop-color="${colorLow}"/>
+    </linearGradient></defs>
+    <rect x="${left}" y="${y(high)}" width="${right - left}" height="${y(low) - y(high)}" fill="${colorOk}" opacity=".3"/>
+    <path d="M${left} ${y(high)}H${right}M${left} ${y(low)}H${right}" stroke="${colorOk}" stroke-width="1.5" opacity=".75"/>
+    ${label(high)}${label(low)}
+    <text x="${left}" y="${font * 0.8}">${settings.graphHours} h</text>
+    <path class="ticks" d="${ticks}"/>
+    <path d="${line}" fill="none" stroke="url(#zones)" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${x(lastTs)}" cy="${y(lastV)}" r="${stroke * 2.9}" fill="${colorOf(lastV)}" opacity=".35"/>
+    <circle cx="${x(lastTs)}" cy="${y(lastV)}" r="${stroke * 1.6}" fill="${colorOf(lastV)}" stroke="#fff" stroke-width="${stroke * 0.5}"/>`;
 }
 
 const colorOf = (mgdl) => {
@@ -103,7 +131,10 @@ function fit() {
   const scale = Math.min((innerWidth * 0.93) / width, (innerHeight * 0.95 - fixed) / height);
   screen.style.setProperty("--u", Math.max(20, probe * scale) + "px");
 }
-addEventListener("resize", render);
+addEventListener("resize", () => {
+  if (data) drawGraph();
+  render();
+});
 
 const errorText2 = (code) => (code === "offline" ? t("offline") : errorText(code));
 

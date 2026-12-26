@@ -4,7 +4,7 @@
 
 Turn an old phone or tablet into a display that always shows your glucose. It runs on your own Cloudflare account, so your data doesn't pass through anyone else's server. The free plan is enough.
 
-![Display](docs/display.png)
+![Display](docs/display-graph.png)
 
 **Sources:** Dexcom (through Share), FreeStyle Libre (through LibreLinkUp), xDrip+ and xDrip4iOS.
 

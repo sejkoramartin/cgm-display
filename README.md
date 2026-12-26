@@ -4,7 +4,7 @@
 
 Udělej ze starého telefonu nebo tabletu displej, který pořád ukazuje tvou glykemii. Běží na tvém vlastním účtu Cloudflare, takže data nejdou přes server nikoho cizího. Stačí bezplatný tarif.
 
-![Displej](docs/display.png)
+![Displej](docs/display-graph.png)
 
 **Zdroje:** Dexcom (přes sdílení), FreeStyle Libre (přes LibreLinkUp), xDrip+ a xDrip4iOS.
 
