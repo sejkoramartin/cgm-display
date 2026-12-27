@@ -38,8 +38,8 @@ label.check input { width: 22px; height: 22px; accent-color: var(--accent); }
 .colors { display: flex; flex-wrap: wrap; gap: 18px; margin: 8px 0 18px; }
 .colors label { display: flex; align-items: center; gap: 8px; }
 input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
-.copy { display: flex; gap: 8px; margin: 4px 0 12px; }
-.copy input { font-family: ui-monospace, Menlo, Consolas, monospace !important; font-size: .85rem !important; min-width: 0; }
+.copy { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.copy code { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); font: 1.05rem/1.5 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; -webkit-user-select: all; user-select: all; }
 .source h2 { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
 .badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .chooser { margin-bottom: 16px; }

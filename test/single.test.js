@@ -12,6 +12,11 @@ test("install/worker.js is up to date (otherwise run: npm run build)", async () 
   assert.ok(script === (await buildSingle()));
 });
 
+test("CHANGELOG.md describes the current version", async () => {
+  const read = (name) => readFile(new URL("../" + name, import.meta.url), "utf8");
+  assert.ok((await read("CHANGELOG.md")).includes(`\n## ${JSON.parse(await read("package.json")).version} (`));
+});
+
 test("the pasted file serves every page and works with the database", async () => {
   const mf = start({ d1Databases: ["DB"], bindings: { APP_SECRET: "x".repeat(40) } });
   for (const [path, type] of [["/", "text/html"], ["/d/abc", "text/html"], ["/admin.js", "text/javascript"], ["/i18n.js", "text/javascript"], ["/display.js", "text/javascript"], ["/display.css", "text/css"], ["/admin.css", "text/css"], ["/icon.png", "image/png"], ["/icon-192.png", "image/png"], ["/icon-512.png", "image/png"]]) {

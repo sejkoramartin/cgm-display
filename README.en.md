@@ -193,6 +193,8 @@ npx wrangler deploy
 npx wrangler secret put APP_SECRET
 ```
 
+What changed in each version is in the [changelog](CHANGELOG.md).
+
 ## Code signing policy
 
 The installer isn't signed yet. We are applying for free signing for open source projects: *Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).* Until it is approved, Windows warns about the installer.

@@ -78,11 +78,12 @@ function form(children, buttonText, onSubmit, extra = []) {
 }
 
 function copyLine(value, label) {
-  const input = h("input", { readonly: true, value, "aria-label": label, onclick: (e) => e.target.select() });
-  return h("div", { class: "copy" }, input, h("button", {
+  // Always shown whole, because some people type it into the phone by hand.
+  const text = h("code", { "aria-label": label }, value);
+  return h("div", { class: "copy" }, text, h("button", {
     type: "button",
     onclick: async () => {
-      input.select();
+      getSelection().selectAllChildren(text);
       try { await navigator.clipboard.writeText(value); } catch { document.execCommand("copy"); }
       toast(t("copied"));
     },

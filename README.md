@@ -193,6 +193,8 @@ npx wrangler deploy
 npx wrangler secret put APP_SECRET
 ```
 
+Co se v které verzi změnilo, najdeš v [seznamu změn](CHANGELOG.md).
+
 ## Code signing policy
 
 Instalátor zatím není podepsaný. Chystáme žádost o bezplatný podpis pro projekty s otevřeným kódem: *Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).* Dokud ji neschválí, Windows před instalátorem varují.

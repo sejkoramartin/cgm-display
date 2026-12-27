@@ -1,6 +1,6 @@
 {
   "name": "cgm-display",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Self-hosted glucose display for an old phone or tablet. Dexcom, LibreLinkUp, xDrip+ and xDrip4iOS on Cloudflare Workers.",
   "license": "MIT",
   "private": true,

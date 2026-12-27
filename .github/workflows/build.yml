@@ -1,5 +1,5 @@
 # Tests and builds everything from the public source on GitHub's own machines.
-# To release: raise "version" in package.json, then Actions → Build → Run workflow.
+# To release: raise "version" in package.json, describe it in CHANGELOG.md, then Actions → Build → Run workflow.
 # It prepares a draft release with the installer. A person checks it and publishes it.
 name: Build
 on:
@@ -66,15 +66,18 @@ jobs:
       GH_REPO: ${{ github.repository }}
       VERSION: ${{ needs.installer.outputs.version }}
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           name: installer-release
       - run: |
           if gh release view "v$VERSION" >/dev/null 2>&1; then
-            echo "::error::Version $VERSION already has a release. Raise the version in package.json first."
+            echo "::error::Version $VERSION already has a release. Raise the version in package.json and describe it in CHANGELOG.md first."
             exit 1
           fi
           {
+            # The part of CHANGELOG.md about this version.
+            awk -v start="## $VERSION " 'index($0, "## ") == 1 { on = index($0, start) == 1; next } on' CHANGELOG.md
             echo "Stáhni **CGM-Display-instalace.exe** a otevři ho dvojklikem. [Návod](https://github.com/$GH_REPO#instalace)"
             echo
             echo "Download **CGM-Display-instalace.exe** and double-click it. [Guide](https://github.com/$GH_REPO/blob/main/README.en.md#install)"
