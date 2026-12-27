@@ -6,9 +6,10 @@ To update, run the [latest installer](https://github.com/sejkoramartin/cgm-displ
 ## 1.1.2 (27. 12. 2026)
 
 - Adresa displeje je v administraci vidět celá, takže jde i opsat do telefonu.
+- U adresy je QR kód: namiř na něj fotoaparát telefonu a displej se otevře.
 - Přibyl tento seznam změn.
 
-English: the admin page shows the whole display address, so you can also type it by hand. Added this changelog.
+English: the admin page shows the whole display address, so you can also type it by hand, and a QR code that opens the display when you scan it. Added this changelog.
 
 ## 1.1.1 (27. 12. 2026)
 

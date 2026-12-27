@@ -1,4 +1,5 @@
 import { errorText, formatAge, formatValue, setLanguage, t, toUnits } from "/i18n.js";
+import { qrSvg } from "/qr.js";
 
 const app = document.getElementById("app");
 let salt = null;
@@ -90,6 +91,15 @@ function copyLine(value, label) {
   }, t("copy")));
 }
 
+/** QR code to scan with the phone. An address too long for it shows none. */
+function qrCode(value) {
+  const svg = qrSvg(value);
+  if (!svg) return null;
+  const image = h("div", { class: "qr-image", role: "img", "aria-label": "QR" });
+  image.innerHTML = svg; // made of numbers only, see qr.js
+  return h("div", { class: "qr" }, image, h("p", {}, t("qr_hint")));
+}
+
 function checkNew(password, again) {
   if (password.length < 8) throw new Error(t("short"));
   if (password !== again) throw new Error(t("mismatch"));
@@ -154,6 +164,7 @@ function displayTab() {
     h("section", { class: "card" },
       h("h2", {}, many ? `${t("link_title")}: ${nameOf(display)}` : t("link_title")), h("p", {}, t("link_lead")),
       copyLine(display.url, t("link_title")),
+      qrCode(display.url),
       h("div", { class: "row" },
         h("a", { class: "button", href: display.url, target: "_blank", rel: "noopener" }, t("open")),
         h("button", {
