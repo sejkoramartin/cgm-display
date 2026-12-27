@@ -196,6 +196,9 @@ test("a new display address stops the old one, a new password signs out other de
   cookie = res.headers.get("set-cookie").split(";")[0];
   assert.equal((await call("/api/admin/state")).status, 200);
   assert.equal((await call("/d/whatever")).data, "page /display");
+  const app = await call("/d/what-ever_1/manifest.json", { auth: false });
+  assert.equal(app.headers.get("content-type"), "application/manifest+json");
+  assert.deepEqual([app.data.start_url, app.data.display], ["/d/what-ever_1", "fullscreen"]);
   assert.match((await call("/")).headers.get("content-security-policy"), /default-src 'none'/);
 });
 

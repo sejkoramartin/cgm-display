@@ -101,7 +101,7 @@ Vlastní Nightscout nepotřebuješ, aplikace se za něj xDripu vydává. Na Andr
 ## Displej
 
 1. V administraci otevři **Displeje** a adresu displeje si pošli do starého telefonu.
-2. Otevři ji a přidej na plochu (Safari: Sdílet → Přidat na plochu, Chrome: ⋮ → Přidat na plochu). Spustí se přes celou obrazovku.
+2. Otevři ji a přidej na plochu (Safari: Sdílet → Přidat na plochu, Chrome: ⋮ → Přidat na plochu). Spustí se přes celou obrazovku. Kdyby nahoře zůstala lišta prohlížeče, klepni na displej.
 3. Vypni automatický zámek, telefon nech v nabíječce a stáhni jas.
 4. Aby šlo ovládat jen displej, zapni na iPhonu Řízený přístup, na Androidu Připnutí aplikace.
 

@@ -101,7 +101,7 @@ You don't need your own Nightscout, because this app acts as one for xDrip. On A
 ## Display
 
 1. Open **Displays** in the settings and send the display address to the old phone.
-2. Open it and add it to the home screen (Safari: Share → Add to Home Screen, Chrome: ⋮ → Add to Home screen). It then runs full screen.
+2. Open it and add it to the home screen (Safari: Share → Add to Home Screen, Chrome: ⋮ → Add to Home screen). It then runs full screen. If the browser bar stays, tap the display once.
 3. Turn off auto-lock, keep the phone on the charger and lower the brightness.
 4. To lock the phone to the display, use Guided Access on iPhone or app pinning on Android.
 

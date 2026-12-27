@@ -178,7 +178,17 @@ document.addEventListener("visibilitychange", () => {
   keepAwake();
   refresh();
 });
-document.addEventListener("click", keepAwake);
+document.addEventListener("click", () => {
+  keepAwake();
+  // One tap hides the browser bar where the page was not installed as an app.
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+});
+if (token) {
+  const link = document.createElement("link");
+  link.rel = "manifest";
+  link.href = `/d/${encodeURIComponent(token)}/manifest.json`;
+  document.head.append(link);
+}
 
 setLanguage();
 render();
@@ -189,4 +199,5 @@ keepAwake();
 })();
 setInterval(render, 5000);
 setInterval(shift, 60000);
-setInterval(() => location.reload(), 24 * 3600e3); // picks up a new version once a day
+// Picks up a new version once a day. A reload would bring the browser bar back, so not after a tap.
+setInterval(() => document.fullscreenElement || location.reload(), 24 * 3600e3);

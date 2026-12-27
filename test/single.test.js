@@ -14,7 +14,7 @@ test("install/worker.js is up to date (otherwise run: npm run build)", async () 
 
 test("the pasted file serves every page and works with the database", async () => {
   const mf = start({ d1Databases: ["DB"], bindings: { APP_SECRET: "x".repeat(40) } });
-  for (const [path, type] of [["/", "text/html"], ["/d/abc", "text/html"], ["/admin.js", "text/javascript"], ["/i18n.js", "text/javascript"], ["/display.js", "text/javascript"], ["/display.css", "text/css"], ["/admin.css", "text/css"], ["/icon.png", "image/png"]]) {
+  for (const [path, type] of [["/", "text/html"], ["/d/abc", "text/html"], ["/admin.js", "text/javascript"], ["/i18n.js", "text/javascript"], ["/display.js", "text/javascript"], ["/display.css", "text/css"], ["/admin.css", "text/css"], ["/icon.png", "image/png"], ["/icon-192.png", "image/png"], ["/icon-512.png", "image/png"]]) {
     const res = await mf.dispatchFetch(url + path);
     assert.equal(res.status, 200, path);
     assert.ok(res.headers.get("content-type").startsWith(type), path);

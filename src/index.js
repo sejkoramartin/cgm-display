@@ -46,6 +46,13 @@ async function displayData(env, display) {
   };
 }
 
+/** Lets a phone install one display as an app that opens without any browser bar. */
+const manifest = (path) => ({
+  id: path, start_url: path, scope: path, name: "CGM Display", short_name: "Glykemie",
+  display: "fullscreen", background_color: "#000000", theme_color: "#000000",
+  icons: [192, 512].map((n) => ({ src: `/icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png" })),
+});
+
 async function handleAdmin(request, env, url, parts) {
   const [area, id, action] = parts;
   const { method } = request;
@@ -78,6 +85,8 @@ async function route(request, env) {
   const path = url.pathname;
 
   if (!path.startsWith("/api/")) {
+    const page = path.match(/^(\/d\/[\w-]+)\/manifest\.json$/)?.[1];
+    if (page) return json(manifest(page), 200, { "content-type": "application/manifest+json" });
     if (path.startsWith("/d/")) return env.ASSETS.fetch(new Request(new URL("/display", url)));
     return env.ASSETS.fetch(request);
   }
