@@ -3,6 +3,12 @@
 Aktualizace: stáhni [nejnovější instalátor](https://github.com/sejkoramartin/cgm-display/releases/latest) a spusť ho. Heslo, zdroje i nastavení zůstanou.
 To update, run the [latest installer](https://github.com/sejkoramartin/cgm-display/releases/latest). Your password, sources and settings stay.
 
+## 1.1.4 (28. 12. 2026)
+
+- Displej funguje i ve starých telefonech, kde dřív zůstaly jen dvě čárky.
+
+English: the display also works on old phones, where it used to show only two dashes.
+
 ## 1.1.3 (27. 12. 2026)
 
 - U adresy je QR kód: namiř na něj fotoaparát telefonu a displej se otevře.

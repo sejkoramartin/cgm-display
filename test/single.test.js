@@ -4,13 +4,14 @@ import { readFile } from "node:fs/promises";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { createHash } from "node:crypto";
 import { qr } from "../public/qr.js";
-import { buildSingle } from "../scripts/build-single.js";
+import { buildDisplay, buildSingle } from "../scripts/build-single.js";
 
 const script = await readFile(new URL("../install/worker.js", import.meta.url), "utf8");
 const start = (extra) => new Miniflare(convertV4MiniflareOptions({ modules: true, script, compatibilityDate: "2026-05-01", ...extra }));
 const url = "https://cgm.test";
 
 test("install/worker.js is up to date (otherwise run: npm run build)", async () => {
+  assert.ok((await readFile(new URL("../public/display.js", import.meta.url), "utf8")) === (await buildDisplay()));
   assert.ok(script === (await buildSingle()));
 });
 

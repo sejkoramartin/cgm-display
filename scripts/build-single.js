@@ -7,6 +7,16 @@ import { build } from "esbuild";
 const root = new URL("..", import.meta.url);
 const TYPES = { html: "text/html; charset=utf-8", css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", png: "image/png" };
 
+/** The display page as one plain script that old phones understand. */
+export async function buildDisplay() {
+  const out = await build({
+    entryPoints: [fileURLToPath(new URL("pages/display.js", root))],
+    bundle: true, format: "iife", write: false, charset: "utf8", target: "es2015", legalComments: "none",
+    banner: { js: "// Generated file: change pages/display.js, then run \"npm run build\"." },
+  });
+  return out.outputFiles[0].text;
+}
+
 export async function buildSingle() {
   const files = {};
   for (const name of (await readdir(new URL("public/", root))).sort()) {
@@ -36,6 +46,7 @@ export async function buildSingle() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await writeFile(new URL("public/display.js", root), await buildDisplay());
   const text = await buildSingle();
   await writeFile(new URL("install/worker.js", root), text);
   console.log(`install/worker.js: ${Math.round(text.length / 1024)} KB`);
